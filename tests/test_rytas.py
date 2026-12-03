@@ -1049,6 +1049,18 @@ class RealHttp(unittest.TestCase):
             self.assertIsNone(rytas.fetch_section_seats("X", "CLOSED"))
             self.assertEqual(fails["n"], 1)
 
+    def test_answer_that_is_not_json_is_asked_again(self):
+        """bilietai.lt down for maintenance answers an empty/HTML page: asked again, then a clear error."""
+        bodies = []
+        with unittest.mock.patch.object(rytas, "_read", side_effect=lambda req: bodies.pop(0)), \
+             unittest.mock.patch.object(rytas, "RETRY_WAITS", (0, 0)):
+            bodies[:] = [b"", b"<html>maintenance", b'{"ok": 1}']
+            self.assertEqual(rytas.get_json("https://x/api"), {"ok": 1})
+            bodies[:] = [b""] * 2 + [b"<html>Atnaujiname</html>"]
+            with self.assertRaisesRegex(ValueError, "did not answer with data: '<html>Atnaujiname"):
+                rytas.get_json("https://x/api")
+            self.assertEqual(bodies, [])
+
 
 if __name__ == "__main__":
     unittest.main()

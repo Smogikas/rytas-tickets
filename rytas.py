@@ -154,7 +154,18 @@ def _read(req):
 
 
 def get_json(url):
-    return json.loads(_read(urllib.request.Request(url, headers=HEADERS)))
+    """JSON answer of the API. An answer that is not JSON (an empty or HTML page, as
+    when bilietai.lt is briefly down for maintenance) is asked again like a server
+    error, then reported with what came back."""
+    for wait in RETRY_WAITS + (None,):
+        body = _read(urllib.request.Request(url, headers=HEADERS))
+        try:
+            return json.loads(body)
+        except ValueError:
+            if wait is None:
+                start = body[:60].decode("utf-8", "replace").strip() or "an empty page"
+                raise ValueError(f"bilietai.lt did not answer with data: {start!r}") from None
+        time.sleep(wait)
 
 
 def get_text(url):
