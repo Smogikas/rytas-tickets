@@ -1,0 +1,56 @@
+name: Clock
+
+# GitHub's scheduler drops many scheduled runs (since 12-03 only 3-6 of 24 a day
+# started). This workflow is the hourly clock instead: one job stays up for ~5.5 h,
+# starts "Ticket snapshot" every hour at :12 UTC (a manual-type start, which GitHub
+# does not drop), then starts the next clock before it ends. Its own schedule only
+# restarts the clock if the chain ever stops; while a clock runs, an extra start
+# just waits in the queue and is replaced (one clock at a time).
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "7 */3 * * *"
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: clock
+  cancel-in-progress: false
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Start the hourly collection
+        run: |
+          end=$(( $(date +%s) + 330 * 60 ))
+          while :; do
+            now=$(date +%s)
+            next=$(( now / 3600 * 3600 + 12 * 60 ))
+            [ "$next" -le "$now" ] && next=$(( next + 3600 ))
+            [ "$next" -gt "$end" ] && break
+            sleep $(( next - now ))
+            disc=false
+            [ "$(TZ=Europe/Vilnius date +%H)" = 23 ] && disc=true   # new / rescheduled games, once a day
+            for i in 1 2 3; do
+              if gh api -X POST "repos/$REPO/actions/workflows/snapshot.yml/dispatches" \
+                   -f ref=main -f "inputs[discover]=$disc" --silent; then
+                echo "$(date -u +%H:%M) collection started (discover=$disc)"; break
+              fi
+              sleep 20
+            done
+          done
+      - name: Hand over to the next clock
+        if: always()
+        run: |
+          for i in 1 2 3 4 5; do
+            gh api -X POST "repos/$REPO/actions/workflows/clock.yml/dispatches" -f ref=main --silent && exit 0
+            sleep 30
+          done
+          exit 1

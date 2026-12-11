@@ -116,22 +116,27 @@ Seat ids are the same in every game, so for each game:
 
 ## Schedule (GitHub Actions, `.github/workflows/snapshot.yml`)
 
-- **hourly (:17 UTC)**: tests → load data from the Sheet → prices for every upcoming game;
+- **hourly (:12 UTC)**, started by the **Clock** workflow (`clock.yml`): tests → load data from the Sheet → prices for every upcoming game;
   full seat plans hourly in the last 5 days before a game, every 6 h within 14 days, daily
   otherwise; **hot games** (Žalgiris, BCL, or any game selling 50+ seats in 24 h) hourly
   however far away → save new rows to the Sheet → rebuild and publish the page.
   Between full scans, when the hourly price check sees a section open or close, a price
   change, or fewer tickets left in a section showing under 22, that section's seat plan is
   read right away (sections showing "22+" give no signal and wait for the full scan).
-- **backup (:47 UTC)**: GitHub starts the :17 runs 25-50 min late and sometimes skips one; the
-  :47 run checks whether a collection run started in the last 50 minutes and, if not, does the
-  full hourly run itself (otherwise it stops within seconds). In the last 5 days a seat scan is
-  due 35 min after the previous one, so every run that happens scans.
+- **Clock**: GitHub drops many scheduled runs (from 12-03 only 3-6 of 24 a day started), so
+  the hourly runs are not left to GitHub's scheduler. One Clock job stays up for ~5.5 h, starts
+  the collection every hour at :12 UTC (a manual-type start, which GitHub does not drop) and,
+  before it ends, starts the next Clock. Its own schedule (every 3 h) only restarts the chain if
+  it ever stops; one Clock runs at a time.
+- **backup (:17 UTC schedule)**: if GitHub does start it, it checks whether a collection run
+  started in the last 50 minutes and, if not, does the full hourly run itself (otherwise it
+  stops within seconds). In the last 5 days a seat scan is due 35 min after the previous one,
+  so every run that happens scans.
 - **10 minutes before tip-off**: a final full check (every seat and price) of that game, in
   its own job started by the hourly run that sees the game starting within 75 minutes.
-- **daily at 23:17 (Vilnius)**: the hourly run also looks for new or rescheduled games of the
+- **daily at 23:12 (Vilnius)**: the hourly run also looks for new or rescheduled games of the
   tracked season.
-- **1st and 15th of the month**: the workflow re-enables itself, since GitHub switches off
+- **1st and 15th of the month**: the workflows (snapshot and Clock) are re-enabled, since GitHub switches off
   schedules of public repositories after 60 days without repository activity (the data goes to
   the Sheet, not the repo).
 - **code push**: tests, then the page is rebuilt (no data collection).
