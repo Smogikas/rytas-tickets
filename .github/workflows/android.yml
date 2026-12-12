@@ -78,6 +78,14 @@ jobs:
         with:
           name: screenshots
           path: shots
+      # test builds (widget-* branches): screenshots also on the branch "widget-shots" for review
+      - name: Screenshots to a review branch
+        if: always() && startsWith(github.ref, 'refs/heads/widget-')
+        run: |
+          cd shots
+          git init -q -b widget-shots && git add -A
+          git -c user.name=ci -c user.email=ci@example.invalid commit -qm "shots ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" widget-shots
 
   release:
     needs: test

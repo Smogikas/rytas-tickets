@@ -7,7 +7,7 @@ shot(){ sleep "${2:-4}"; adb exec-out screencap -p > "shots/$1.png"; }
 adb install -r ryto-bilietai.apk || exit 1
 adb shell am start -W -n lt.smogikas.rytas/.MainActivity
 shot app-en-light 12
-python3 android/test/tap.py "Add the widget" && sleep 3 && python3 android/test/tap.py "^ *add automatically" "^ *add *$" "add to home"
+python3 android/test/tap.py "Add the widget" && sleep 3 && python3 android/test/tap.py "^ *add automatically *$" "^ *add *$"
 adb shell input keyevent KEYCODE_HOME
 shot home-en-light 8
 adb shell cmd uimode night yes
