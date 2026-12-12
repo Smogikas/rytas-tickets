@@ -58,10 +58,14 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: apk
+      - uses: actions/setup-python@v5
+        if: startsWith(github.ref, 'refs/heads/widget-')
+        with:
+          python-version: "3.12"
       - name: Page check (branch page with live data) and seat dots
         if: startsWith(github.ref, 'refs/heads/widget-')
         run: |
-          pip install -q playwright==1.49.1 && python -m playwright install --with-deps chromium >/dev/null
+          pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null
           python android/test/page_check.py
       - name: Enable KVM
         run: |
