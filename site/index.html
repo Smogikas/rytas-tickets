@@ -213,6 +213,7 @@ td button.link{cursor:pointer;border:0;background:none;padding:0;text-decoration
 .hist.tall{max-height:min(70vh,640px)}
 .hist div{display:flex;justify-content:space-between;gap:10px}
 .note{font-size:12px;color:var(--muted)}
+.note p{margin:0 0 6px}.note .appl a{color:var(--accent);font-weight:600}
 .warnbtn{font:inherit;font-size:12px;font-weight:700;color:var(--warn);background:transparent;border:1px solid currentColor;border-radius:999px;padding:0 8px;margin-left:6px;cursor:pointer;line-height:18px}
 .warnbox{margin-top:8px;padding:10px 12px;border:1px solid var(--warn);border-radius:10px;font-size:12px;max-width:600px;color:var(--ink)}
 .warnbox ul{margin:0 0 6px;padding-left:18px}.warnbox li{margin:2px 0}.warnbox a{color:var(--warn)}
@@ -273,7 +274,7 @@ td button.link{cursor:pointer;border:0;background:none;padding:0;text-decoration
 const T = {
   lt: {
     title: "Ryto bilietai", eyebrow: "Vilniaus „Rytas“ · namų rungtynės · Arena Vilnius", loading: "Kraunama…",
-    updated: "Duomenys atnaujinti {d} · atnaujinama kas valandą", games: "Rungtynės", arena: "Arenos planas",
+    updated: "Duomenys atnaujinti {d} · atnaujinama kas valandą", appLink: "Valdiklis telefonui (Android, 40 KB)", appHint: "artimiausių rungtynių laukiamas žiūrovų skaičius pagrindiniame ekrane. Atsisiuntę atidarykite failą ir leiskite diegti iš šio šaltinio; programėlė pati praneš apie naują versiją", games: "Rungtynės", arena: "Arenos planas",
     upcoming: "Būsimos", played: "Sužaistos", all: "Visos", sort: "Rikiuoti", byDate: "Data", byExpected: "Žiūrovai",
     bySingles: "Pavieniai", byRevenue: "Pajamos", byAvg: "Vid. kaina", theme: "Tema", auto: "Auto", light: "Šviesi", dark: "Tamsi",
     nextGame: "Kitos rungtynės", seasonSeats: "Abonementų vietos", seasonSub: "užimtos nuo pradžių visose rungtynėse ({n})",
@@ -344,7 +345,7 @@ const T = {
   },
   en: {
     title: "Rytas tickets", eyebrow: "Vilniaus „Rytas“ · home games · Arena Vilnius", loading: "Loading…",
-    updated: "Data updated {d} · refreshed hourly", games: "Games", arena: "Arena plan",
+    updated: "Data updated {d} · refreshed hourly", appLink: "Phone widget (Android, 40 KB)", appHint: "the next game's expected crowd on your home screen. After downloading, open the file and allow installs from this source; the app tells you when a new version is out", games: "Games", arena: "Arena plan",
     upcoming: "Upcoming", played: "Played", all: "All", sort: "Sort", byDate: "Date", byExpected: "Crowd",
     bySingles: "Singles", byRevenue: "Revenue", byAvg: "Avg price", theme: "Theme", auto: "Auto", light: "Light", dark: "Dark",
     nextGame: "Next game", seasonSeats: "Season-ticket seats", seasonSub: "taken from the start in every game ({n})",
@@ -479,7 +480,7 @@ function render(){
   $("whenSeg").style.display = own ? "none" : "";
   $("kpis").style.display = own ? "none" : "";
   segButtons($("whenSeg"), [["upcoming", t("upcoming")], ["played", t("played")]], S.when, (v) => { S.when = v; S.game = null; render(); }, t("upcoming") + " / " + t("played"));
-  $("foot").textContent = t("foot");
+  $("foot").innerHTML = `<p>${esc(t("foot"))}</p><p class="appl"><a href="https://github.com/Smogikas/rytas-tickets/releases/latest/download/ryto-bilietai.apk">${esc(t("appLink"))}</a> – ${esc(t("appHint"))}</p>`;
   if (!DATA) return;
   $("updated").textContent = t("updated", { d: dTime(DATA.updated) });
   renderHealth();

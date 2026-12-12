@@ -179,3 +179,21 @@ Other commands: `add-series <url>`, `add <url>`, `discover`, `snapshot [--seats]
 
 Requests are spaced out (0.4 s between seat plans). Personal analytics project, not
 affiliated with bilietai.lt or BC Rytas.
+
+## Phone widget (Android)
+
+`android/` is a tiny app (≈40 KB, no libraries, Android 5.0+) whose only job is a home-screen
+widget: the next home game, its expected crowd (as on the page's game card), the page's bar
+(season tickets, B Tribūna, singles, free), sold today / yesterday and the data time. It reads
+`widget.json` (exported with the page, the next game only) every 30 minutes; tapping it opens
+the page. Lithuanian or English by the phone's language, light or dark by the phone's theme.
+
+- **Build and publish**: `.github/workflows/android.yml` builds the APK on every change in
+  `android/`, installs it on an Android emulator, adds the widget to the home screen and takes
+  screenshots (light/dark, LT/EN). On `main` it then publishes a GitHub release `widget-vN`
+  with `ryto-bilietai.apk`; the page footer links to the latest one. `widget-*` branches are
+  test builds (screenshots also pushed to the `widget-shots` branch).
+- **Updates**: the app checks the latest release twice a day; when a newer one is out, the
+  widget shows „Yra nauja versija – atnaujinti" (tap = download). Every version is signed with
+  the same key (repository secrets `ANDROID_KEYSTORE`, `ANDROID_KEYSTORE_PASS`), so a new APK
+  installs over the old one and the widget stays on the home screen.

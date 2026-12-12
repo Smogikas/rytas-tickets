@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#F6EFE2</color>
+    <color name="panel">#FFFAF0</color>
+    <color name="ink">#2A1C11</color>
+    <color name="muted">#6B5644</color>
+    <color name="line">#E2D3BA</color>
+    <color name="accent">#7B4A23</color>
+    <color name="accent_ink">#FFF8EC</color>
+    <color name="season">#6F6052</color>
+    <color name="fan">#8E3B46</color>
+    <color name="single">#C47A2C</color>
+    <color name="free">#E2D3BA</color>
+    <color name="low">#F0E2C8</color>
+    <color name="mid">#CF9F67</color>
+    <color name="high">#7B4A23</color>
+    <color name="seat_s">#0F8278</color>
+    <color name="seat_o">#E08A1E</color>
+    <color name="seat_a">#FFFFFF</color>
+    <color name="seat_a_line">#A8977F</color>
+    <color name="seat_f">#7C5CB8</color>
+</resources>
