@@ -443,9 +443,9 @@ const gamesN = (n) => S.lang === "en" ? `${n} game${n === 1 ? "" : "s"}`
   : `${n} ${n % 10 === 0 || (n % 100 > 10 && n % 100 < 20) ? "rungtynių" : "rungtynės"}`;
 // polyCenter, fitSeats, neighbours, seatRadius, ...: seatfit.js
 // the picture in the court's centre circle (Sheet: Nustatymai), served with the page
-const COURT_PIC = 54;                                        // size in map units, inside the r=38 circle
+const COURT_PIC = 74;                                        // fills the r=38 circle (inside its line), cut round
 function courtPic(){
-  return DATA && DATA.center ? `<image href="${esc(DATA.center)}" x="${502 - COURT_PIC / 2}" y="${385 - COURT_PIC / 2}" width="${COURT_PIC}" height="${COURT_PIC}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></image>` : "";
+  return DATA && DATA.center ? `<clipPath id="courtClip"><circle cx="502" cy="385" r="${COURT_PIC / 2}"></circle></clipPath><image href="${esc(DATA.center)}" x="${502 - COURT_PIC / 2}" y="${385 - COURT_PIC / 2}" width="${COURT_PIC}" height="${COURT_PIC}" preserveAspectRatio="xMidYMid meet" clip-path="url(#courtClip)" aria-hidden="true"></image>` : "";
 }
 let courtImg = null;                                         // the same picture for the share image (canvas)
 function courtImage(){
@@ -1401,9 +1401,11 @@ function drawArenaShare(c, g, W, H, seats){
   c.beginPath(); c.moveTo(X(390), Y(385)); c.lineTo(X(615), Y(385)); c.stroke();
   c.beginPath(); c.arc(X(502), Y(385), 38 * k, 0, Math.PI * 2); c.stroke();
   const pic = courtImage();
-  if (pic){                                                  // fitted into the COURT_PIC square, centred
+  if (pic){                                                  // fitted into the circle, cut round
     const f = Math.min(COURT_PIC / pic.naturalWidth, COURT_PIC / pic.naturalHeight) * k, w = pic.naturalWidth * f, h = pic.naturalHeight * f;
+    c.save(); c.beginPath(); c.arc(X(502), Y(385), COURT_PIC / 2 * k, 0, Math.PI * 2); c.clip();
     c.drawImage(pic, X(502) - w / 2, Y(385) - h / 2, w, h);
+    c.restore();
   }
   for (const [id, p] of pts){
     const s = A.byId[id];

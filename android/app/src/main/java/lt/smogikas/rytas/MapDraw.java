@@ -85,11 +85,16 @@ final class MapDraw {
         cv.drawRoundRect(new RectF(390, 170, 615, 600), 10, 10, court);
         cv.drawLine(390, 385, 615, 385, court);
         cv.drawCircle(502, 385, 38, court);
-        if (center != null) {                       // the Sheet's picture, fitted into a 54 x 54 square (as on the page)
-            float f = Math.min(54f / center.getWidth(), 54f / center.getHeight());
+        if (center != null) {                       // the Sheet's picture filling the circle, cut round (as on the page)
+            float f = Math.min(74f / center.getWidth(), 74f / center.getHeight());
             float cw = center.getWidth() * f, ch = center.getHeight() * f;
             Paint smooth = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+            Path round = new Path();
+            round.addCircle(502, 385, 37, Path.Direction.CW);
+            cv.save();
+            cv.clipPath(round);
             cv.drawBitmap(center, null, new RectF(502 - cw / 2, 385 - ch / 2, 502 + cw / 2, 385 + ch / 2), smooth);
+            cv.restore();
         }
 
         Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
