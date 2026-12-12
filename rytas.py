@@ -25,6 +25,7 @@ import re
 import sys
 import time
 from bisect import bisect_right
+import hashlib
 import urllib.error
 import urllib.request
 from collections import Counter, defaultdict
@@ -40,6 +41,7 @@ SEATS_DIR = DATA / "seats"               # one CSV per game, seat status changes
 ATTENDANCE = DATA / "attendance.csv"
 LAYOUT = DATA / "layout.csv"             # seat positions for drawing the seat plan
 SHAPES = DATA / "shapes.csv"             # section outlines of the arena overview map
+SETTINGS = DATA / "settings.json"        # from the Sheet's "Nustatymai" tab
 CAPACITY = DATA / "capacity.csv"         # seats per section in the full venue plan
 EVENTS = ROOT / "events.json"
 RUN_STATUS = DATA / "run_status.json"    # what failed in this run, for the page's warnings
@@ -228,6 +230,7 @@ def load_json(path, default):
 
 
 def save_json(path, obj):
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
@@ -1504,15 +1507,62 @@ def cmd_export(args):
         arena_cap[conf] = sum(cap.get(sid, 0) for sid, _pts in shp)
     # "updated": the last time data was collected (a code push rebuilds the page without collecting)
     checks = [m.get(k) for m in ev["events"].values() for k in ("last_prices_utc", "last_seats_utc", "final_check_utc") if m.get(k)]
+    center = center_image(out, load_json(SETTINGS, {}).get("center_image", ""))
     data = {"updated": max(checks) if checks else now_utc(), "built": now_utc(), "seasonSeats": season_headline(res),
+            "center": center,
             "games": games, "sections": sections, "shapes": shapes, "arenaCap": arena_cap,
             "membership": membership_table(ev, res), "popularity": popularity(res, ev, now),
             "warnings": health_warnings(ev, res, now)}
     (out / "data.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    (out / "widget.json").write_text(json.dumps(widget_data(games, data["updated"], now, sections, shapes), ensure_ascii=False,
+    wd = widget_data(games, data["updated"], now, sections, shapes)
+    if center and center.split("?")[0].endswith((".png", ".jpg")):
+        wd["center"] = center                                   # the phone can't draw SVG
+    (out / "widget.json").write_text(json.dumps(wd, ensure_ascii=False,
                                                 separators=(",", ":")), encoding="utf-8")
     print(f"Exported {len(games)} games to {out}")
     return 0
+
+
+CENTER_MAX_BYTES = 3_000_000
+
+
+def center_image(out, url):
+    """The picture in the court's centre circle (Sheet: Nustatymai). Downloaded when the page is
+    built and served from the page itself; SVG is also turned into PNG for the phone widget.
+    Returns its path with a version ("center.png?v=..."), or None. Never stops the export."""
+    url = (url or "").strip()
+    if not url.lower().startswith(("https://", "http://")):
+        return None
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": HEADERS["User-Agent"], "Accept": "image/*"})
+        with urllib.request.urlopen(req, timeout=20) as r:     # not bilietai.lt: no cookies needed
+            body = r.read(CENTER_MAX_BYTES + 1)
+            ctype = (r.headers.get("Content-Type") or "").lower()
+        if len(body) > CENTER_MAX_BYTES:
+            raise ValueError("larger than 3 MB")
+        head = body[:300].lstrip().lower()
+        if body[:8] == b"\x89PNG\r\n\x1a\n":
+            name = "center.png"
+        elif body[:3] == b"\xff\xd8\xff":
+            name = "center.jpg"
+        elif b"<svg" in body[:2000].lower() or "svg" in ctype or head.startswith(b"<?xml"):
+            name = "center.svg"
+        else:
+            raise ValueError(f"not a PNG, JPG or SVG picture ({ctype or 'unknown type'})")
+        (out / name).write_bytes(body)
+        version = hashlib.sha1(body).hexdigest()[:10]
+        if name == "center.svg":
+            try:
+                import cairosvg   # optional: PNG for the phone widget (and every browser)
+                cairosvg.svg2png(bytestring=body, write_to=str(out / "center.png"), output_width=512)
+                name = "center.png"
+            except Exception as e:  # noqa: BLE001 - the page can still show the SVG
+                print(f"center picture: SVG kept, no PNG ({e})")
+        print(f"center picture: {name} from {url}")
+        return f"{name}?v={version}"
+    except Exception as e:  # noqa: BLE001
+        print(f"center picture skipped: {e}")
+        return None
 
 
 def sold_between(sales, a, b):

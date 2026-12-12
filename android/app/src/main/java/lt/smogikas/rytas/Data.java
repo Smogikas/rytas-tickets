@@ -50,6 +50,7 @@ final class Data {
                 } catch (Exception ignored) {
                 }
             }
+            if (changed) fetchCenter(c, j.optString("center", ""));
             if (changed || mapVersion(c) == 0) drawMap(c, j);
         } catch (Exception ignored) {
             // offline or the page is being updated: keep showing the last data
@@ -76,8 +77,31 @@ final class Data {
             } catch (Exception ignored) {
             }
         }
-        if (MapDraw.write(c, j.optJSONArray("map"), seats))
+        android.graphics.Bitmap center = null;
+        java.io.File cf = new java.io.File(c.getFilesDir(), "center.img");
+        if (!j.optString("center", "").isEmpty() && cf.exists())
+            center = android.graphics.BitmapFactory.decodeFile(cf.getPath());
+        if (MapDraw.write(c, j.optJSONArray("map"), seats, center))
             prefs(c).edit().putLong("mapv", System.currentTimeMillis()).apply();
+    }
+
+    /** The court-centre picture set in the Sheet ("center.png?v=..."), downloaded when it changes. */
+    private static void fetchCenter(Context c, String center) {
+        java.io.File f = new java.io.File(c.getFilesDir(), "center.img");
+        if (center.isEmpty()) {
+            f.delete();
+            prefs(c).edit().remove("center").apply();
+            return;
+        }
+        if (center.equals(prefs(c).getString("center", "")) && f.exists()) return;
+        try {
+            byte[] b = getBytes(PAGE + center);
+            java.io.FileOutputStream out = new java.io.FileOutputStream(f);
+            out.write(b);
+            out.close();
+            prefs(c).edit().putString("center", center).apply();
+        } catch (Exception ignored) {
+        }
     }
 
     /** Big widget: each seat (true, default) or sections by % taken. */
@@ -130,18 +154,22 @@ final class Data {
     }
 
     private static String get(String url) throws Exception {
+        return new String(getBytes(url), "UTF-8");
+    }
+
+    private static byte[] getBytes(String url) throws Exception {
         HttpURLConnection h = (HttpURLConnection) new URL(url).openConnection();
         h.setConnectTimeout(10000);
         h.setReadTimeout(10000);
         h.setRequestProperty("User-Agent", "ryto-bilietai-widget");
-        h.setRequestProperty("Accept", "application/json");
+        h.setRequestProperty("Accept", "*/*");
         try {
             if (h.getResponseCode() != 200) throw new Exception("HTTP " + h.getResponseCode());
             InputStream in = h.getInputStream();
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             byte[] buf = new byte[8192];
             for (int n; (n = in.read(buf)) > 0; ) out.write(buf, 0, n);
-            return out.toString("UTF-8");
+            return out.toByteArray();
         } finally {
             h.disconnect();
         }

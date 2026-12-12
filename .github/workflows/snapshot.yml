@@ -87,7 +87,7 @@ jobs:
         if: steps.gate.outputs.skip != 'true'
         with:
           python-version: "3.12"
-      - run: pip install google-auth==2.38.0 requests==2.32.3
+      - run: pip install google-auth==2.38.0 requests==2.32.3 cairosvg==2.7.1
         if: steps.gate.outputs.skip != 'true'
 
       # Google Sheet when the GOOGLE_SA_KEY secret exists; until then the data
@@ -251,7 +251,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install google-auth==2.38.0 requests==2.32.3
+      - run: pip install google-auth==2.38.0 requests==2.32.3 cairosvg==2.7.1
       - name: Final check before tip-off
         run: |
           python sheets.py pull
