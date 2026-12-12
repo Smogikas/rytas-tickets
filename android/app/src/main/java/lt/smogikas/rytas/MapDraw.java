@@ -87,9 +87,9 @@ final class MapDraw {
         cv.drawCircle(502, 385, 38, court);
         if (center != null) {                       // the Sheet's picture, fitted into a 54 x 54 square (as on the page)
             float f = Math.min(54f / center.getWidth(), 54f / center.getHeight());
-            float w = center.getWidth() * f, h = center.getHeight() * f;
+            float cw = center.getWidth() * f, ch = center.getHeight() * f;
             Paint smooth = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-            cv.drawBitmap(center, null, new RectF(502 - w / 2, 385 - h / 2, 502 + w / 2, 385 + h / 2), smooth);
+            cv.drawBitmap(center, null, new RectF(502 - cw / 2, 385 - ch / 2, 502 + cw / 2, 385 + ch / 2), smooth);
         }
 
         Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
