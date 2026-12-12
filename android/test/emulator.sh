@@ -19,7 +19,11 @@ python3 android/test/tap.py "Pridėti arenos plano" || { adb shell input swipe 5
 sleep 3 && python3 android/test/tap.py "^ *(pridėti automatiškai|add automatically) *$" "^ *(pridėti|add) *$"
 adb shell input keyevent KEYCODE_HOME
 shot home-lt-light 10
+adb shell input swipe 950 1200 100 1200 300     # the big widget may land on the next page
+shot home2-lt-light 6
 adb shell cmd uimode night yes
+shot home2-lt-dark 8
+adb shell input keyevent KEYCODE_HOME
 shot home-lt-dark 6
 adb shell am start -W -n lt.smogikas.rytas/.MainActivity
 shot app-lt-dark 10
