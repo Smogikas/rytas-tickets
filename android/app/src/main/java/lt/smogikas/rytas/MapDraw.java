@@ -33,7 +33,7 @@ final class MapDraw {
     private static final int WIDTH = 1000, WIDTH_SEATS = 1600;   // pixels
 
     /** Writes both pictures (seat dots when given, else sections by % taken); false when there is no map. */
-    static boolean write(Context c, JSONArray map, org.json.JSONObject seats) {
+    static boolean write(Context c, JSONArray map, org.json.JSONObject seats, Bitmap center) {
         if (map == null || map.length() == 0) return false;
         try {
             List<float[]> polys = new ArrayList<>();
@@ -51,7 +51,7 @@ final class MapDraw {
             }
             box.inset(-8, -8);
             for (int t = 0; t < 2; t++) {
-                Bitmap b = draw(map, polys, box, PAL[t], seats);
+                Bitmap b = draw(map, polys, box, PAL[t], seats, center);
                 File f = new File(c.getFilesDir(), FILES[t]);
                 File tmp = new File(c.getFilesDir(), FILES[t] + ".tmp");
                 FileOutputStream out = new FileOutputStream(tmp);
@@ -66,7 +66,8 @@ final class MapDraw {
         }
     }
 
-    private static Bitmap draw(JSONArray map, List<float[]> polys, RectF box, int[] pal, org.json.JSONObject seats) throws Exception {
+    private static Bitmap draw(JSONArray map, List<float[]> polys, RectF box, int[] pal, org.json.JSONObject seats,
+                               Bitmap center) throws Exception {
         String dots = seats == null ? "" : seats.optString("d");
         boolean seatView = dots.length() > 0;
         int w = seatView ? WIDTH_SEATS : WIDTH;
@@ -84,6 +85,12 @@ final class MapDraw {
         cv.drawRoundRect(new RectF(390, 170, 615, 600), 10, 10, court);
         cv.drawLine(390, 385, 615, 385, court);
         cv.drawCircle(502, 385, 38, court);
+        if (center != null) {                       // the Sheet's picture, fitted into a 54 x 54 square (as on the page)
+            float f = Math.min(54f / center.getWidth(), 54f / center.getHeight());
+            float cw = center.getWidth() * f, ch = center.getHeight() * f;
+            Paint smooth = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+            cv.drawBitmap(center, null, new RectF(502 - cw / 2, 385 - ch / 2, 502 + cw / 2, 385 + ch / 2), smooth);
+        }
 
         Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
         Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);

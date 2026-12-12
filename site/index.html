@@ -442,6 +442,16 @@ const pct = (a, b) => b ? (100 * a / b) : 0;
 const gamesN = (n) => S.lang === "en" ? `${n} game${n === 1 ? "" : "s"}`
   : `${n} ${n % 10 === 0 || (n % 100 > 10 && n % 100 < 20) ? "rungtynių" : "rungtynės"}`;
 // polyCenter, fitSeats, neighbours, seatRadius, ...: seatfit.js
+// the picture in the court's centre circle (Sheet: Nustatymai), served with the page
+const COURT_PIC = 54;                                        // size in map units, inside the r=38 circle
+function courtPic(){
+  return DATA && DATA.center ? `<image href="${esc(DATA.center)}" x="${502 - COURT_PIC / 2}" y="${385 - COURT_PIC / 2}" width="${COURT_PIC}" height="${COURT_PIC}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></image>` : "";
+}
+let courtImg = null;                                         // the same picture for the share image (canvas)
+function courtImage(){
+  if (!courtImg && DATA && DATA.center){ courtImg = new Image(); courtImg.src = DATA.center; }
+  return courtImg && courtImg.complete && courtImg.naturalWidth ? courtImg : null;
+}
 const vilniusDay = (d) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Vilnius" }).format(d);
 function daysTo(iso){
   const a = Date.parse(vilniusDay(new Date()) + "T00:00:00Z"), b = Date.parse(vilniusDay(new Date(iso)) + "T00:00:00Z");
@@ -748,7 +758,7 @@ function mapSvg(shapes, cell){        // cell(id) -> {fill, label, title, cls} o
   return `<svg class="map" viewBox="0 0 1000 1000" role="img">
     <rect x="390" y="170" width="225" height="430" rx="10" fill="none" stroke="var(--court)" stroke-width="3"></rect>
     <line x1="390" y1="385" x2="615" y2="385" stroke="var(--court)" stroke-width="2"></line>
-    <circle cx="502" cy="385" r="38" fill="none" stroke="var(--court)" stroke-width="2"></circle>${polys}${labels}</svg>`;
+    <circle cx="502" cy="385" r="38" fill="none" stroke="var(--court)" stroke-width="2"></circle>${courtPic()}${polys}${labels}</svg>`;
 }
 function renderSalesMap(){
   if (replayTimer && S.smode !== "replay"){ clearInterval(replayTimer); replayTimer = null; }
@@ -1028,7 +1038,7 @@ function renderArena(){
         ${shapes.length ? `<div class="mapwrap"><button type="button" class="btn icon map-expand" id="mapExpand" aria-label="${esc(t("fullScreen"))}" title="${esc(t("fullScreen"))}">${ICON_EXPAND}</button><svg class="map${S.mode === "seats" ? " seatsmode" : ""}" viewBox="0 0 1000 1000" role="group" aria-label="${esc(t("arena"))}">
           <rect x="390" y="170" width="225" height="430" rx="10" fill="none" stroke="var(--court)" stroke-width="3"></rect>
           <line x1="390" y1="385" x2="615" y2="385" stroke="var(--court)" stroke-width="2"></line>
-          <circle cx="502" cy="385" r="38" fill="none" stroke="var(--court)" stroke-width="2"></circle>
+          <circle cx="502" cy="385" r="38" fill="none" stroke="var(--court)" stroke-width="2"></circle>${courtPic()}
           <defs><pattern id="soldStripes" patternUnits="userSpaceOnUse" width="20" height="20" patternTransform="rotate(45)"><rect width="8" height="20" fill="rgba(255,255,255,.5)"></rect></pattern></defs>
           ${polys}<g id="mapSeats"></g>${labels}</svg></div>` : `<div class="empty">${t("noData")}</div>`}
         ${S.mode === "seats" ? `<div class="legend"><span><i class="sw dot" style="background:var(--dot-s)"></i>${t("catS")}</span><span><i class="sw dot" style="background:var(--dot-o)"></i>${t("seatSingle")}</span><span><i class="sw dot" style="background:var(--dot-a);border-color:var(--dot-a-line)"></i>${t("catA")}</span>${g.fans ? `<span><i class="sw dot" style="background:var(--dot-f)"></i>${FAN}</span>` : ""}<span id="seatsNote" class="muted">${t("seatsLoading")}</span></div>` : `<div class="legend"><span>${esc(legend[0])}</span><span style="width:150px;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--low),var(--mid),var(--high))"></span><span>${esc(legend[1])}</span>
@@ -1390,6 +1400,11 @@ function drawArenaShare(c, g, W, H, seats){
   roundRect(c, X(390), Y(170), 225 * k, 430 * k, 10 * k); c.stroke();
   c.beginPath(); c.moveTo(X(390), Y(385)); c.lineTo(X(615), Y(385)); c.stroke();
   c.beginPath(); c.arc(X(502), Y(385), 38 * k, 0, Math.PI * 2); c.stroke();
+  const pic = courtImage();
+  if (pic){                                                  // fitted into the COURT_PIC square, centred
+    const f = Math.min(COURT_PIC / pic.naturalWidth, COURT_PIC / pic.naturalHeight) * k, w = pic.naturalWidth * f, h = pic.naturalHeight * f;
+    c.drawImage(pic, X(502) - w / 2, Y(385) - h / 2, w, h);
+  }
   for (const [id, p] of pts){
     const s = A.byId[id];
     c.beginPath(); p.forEach(([px, py], i) => (i ? c.lineTo(X(px), Y(py)) : c.moveTo(X(px), Y(py)))); c.closePath();
@@ -1617,6 +1632,7 @@ render();
 if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (S.theme === "auto") render(); });
 fetch("data.json", { cache: "no-store" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
   DATA = d;
+  courtImage();                                              // start loading the court picture
   // always open on the upcoming games; a remembered game only if it is still upcoming
   S.when = DATA.games.some((g) => !g.played) ? "upcoming" : "played";
   if (S.game){ const g = DATA.games.find((x) => x.id === S.game); if (!g || g.played !== (S.when === "played")) S.game = null; }

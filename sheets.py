@@ -37,6 +37,14 @@ OVERVIEW_HEAD = ["ID", "Data (Vilnius)", "Turnyras", "Varžovas", "Būsena", "La
                  "Vid. bilieto kaina € (su mokesčiais)", "Lankomumas (įrašykite)"]
 ATT_COL = chr(ord("A") + len(OVERVIEW_HEAD) - 1)   # attendance column (last), typed by the user
 CAPACITY_TAB = "Talpa"
+# visible tab of settings the owner fills in: [key, name in the Sheet, explanation]
+SETTINGS_TAB = "Nustatymai"
+SETTINGS_HEAD = ["Nustatymas", "Reikšmė", "Paaiškinimas"]
+SETTINGS = [
+    ("center_image", "Paveikslėlis aikštės centre",
+     "Nuoroda į paveikslėlį (SVG, PNG arba JPG), rodomą arenos plane aikštės centro apskritime: puslapyje "
+     "ir telefono arenos valdiklyje. Tuščia – nieko nerodoma. Naudokite tik paveikslėlį, kurį turite teisę naudoti."),
+]
 CAPACITY_HEAD = ["Sektoriaus ID", "Sektorius", "Vietų (pilnas planas)", "Daugiausia vietų pardavime",
                  "Parduodamas rungtynėse", "Žemėlapyje"]
 GAME_HEAD = ["Laikas (UTC)", "Įrašas", "Sektoriaus ID", "Sektorius", "Zona / kainų klasė",
@@ -229,7 +237,8 @@ def pull():
         rytas.save_json(STATE, state)
         print("Sheet has no data yet")
         return
-    head = read_tabs([t for t in ("_events", "_series", "_layout", "_shapes", "_capacity", OVERVIEW) if t in tabs])
+    head = read_tabs([t for t in ("_events", "_series", "_layout", "_shapes", "_capacity", OVERVIEW, SETTINGS_TAB) if t in tabs])
+    rytas.save_json(rytas.SETTINGS, read_settings(head.get(SETTINGS_TAB, [])))
     events = to_dicts(head["_events"], EVENT_FIELDS)
     ev = {"series": {s["id"]: s["title"] for s in to_dicts(head.get("_series", []), SERIES_FIELDS)},
           "events": {e["id"]: {k: e[k] for k in EVENT_FIELDS[1:] if e[k] != ""} for e in events}}
@@ -266,6 +275,27 @@ def pull():
     rytas.save_json(STATE, state)
     print(f"Pulled {len(ev['events'])} games, {len(all_prices)} price rows, "
           f"{sum(state['counts'].get(f'seats:{e}', 0) for e in game_tabs)} seat rows")
+
+
+def read_settings(rows):
+    """'Nustatymai' tab -> {key: value}; rows found by their name in column A."""
+    by_name = {cell(r, 0).strip(): cell(r, 1).strip() for r in rows[1:]}
+    return {key: by_name.get(name, "") for key, name, _ in SETTINGS}
+
+
+def ensure_settings(tabs):
+    """Create the 'Nustatymai' tab, or add rows for new settings; values are never overwritten."""
+    if SETTINGS_TAB not in tabs:
+        tabs[SETTINGS_TAB] = add_tab(SETTINGS_TAB, SETTINGS_HEAD)
+        have = set()
+        n = 1
+    else:
+        rows = read_tabs([SETTINGS_TAB])[SETTINGS_TAB]
+        have = {cell(r, 0).strip() for r in rows[1:]}
+        n = len(rows)
+    new = [[name, "", note] for _key, name, note in SETTINGS if name not in have]
+    if new:
+        request("PUT", vpath(rng(SETTINGS_TAB, f"A{n + 1}")), {"valueInputOption": "RAW"}, {"values": new})
 
 
 def overview_rows(ev, order, now=None):
@@ -370,6 +400,8 @@ def push():
                      ["", "Sektoriai, kurie buvo parduodami", tot["ever_on_sale"]],
                      ["", "Visas salės planas (su ložėmis ir kt.)", tot["plan"]]]
         rewrite(CAPACITY_TAB, CAPACITY_HEAD, body)
+
+    ensure_settings(tabs)
 
     # attendance recorded locally (rytas.py attendance) and not yet in the Sheet
     for i, eid in enumerate(order):

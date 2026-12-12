@@ -108,6 +108,7 @@ class SheetsTest(unittest.TestCase):
             "SEATS_DIR": self.tmp / "data" / "seats", "ATTENDANCE": self.tmp / "data" / "attendance.csv",
             "LAYOUT": self.tmp / "data" / "layout.csv", "SHAPES": self.tmp / "data" / "shapes.csv",
             "CAPACITY": self.tmp / "data" / "capacity.csv", "EVENTS": self.tmp / "events.json",
+            "SETTINGS": self.tmp / "data" / "settings.json",
         }.items():
             p = unittest.mock.patch.object(rytas, name, value)
             p.start()
@@ -218,6 +219,21 @@ class SheetsTest(unittest.TestCase):
         n = len(self.fake.calls)
         sheets.push()                                   # not written again
         self.assertFalse(any("!L" in c[1] and "L1" not in c[1] for c in self.fake.calls[n:]))
+
+    def test_settings_tab(self):
+        """'Nustatymai': created with empty values, the owner's value is read and never overwritten."""
+        self.write_local_data()
+        sheets.pull()
+        sheets.push()
+        st = self.fake.tabs["Nustatymai"]
+        self.assertEqual(st[0], sheets.SETTINGS_HEAD)
+        self.assertEqual(st[1][:2], ["Paveikslėlis aikštės centre", ""])
+        st[1][1] = "https://example.org/logo.svg"          # typed in the Sheet
+        sheets.pull()
+        self.assertEqual(rytas.load_json(rytas.SETTINGS, {}), {"center_image": "https://example.org/logo.svg"})
+        sheets.push()
+        self.assertEqual(self.fake.tabs["Nustatymai"][1][1], "https://example.org/logo.svg")
+        self.assertEqual(len(self.fake.tabs["Nustatymai"]), 2)
 
     def test_capacity_tab(self):
         self.write_local_data()

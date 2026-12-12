@@ -110,7 +110,7 @@ class Base(unittest.TestCase):
             "SEATS_DIR": self.tmp / "data" / "seats", "ATTENDANCE": self.tmp / "data" / "attendance.csv",
             "EVENTS": self.tmp / "events.json", "PAUSE": 0,
             "LAYOUT": self.tmp / "data" / "layout.csv", "SHAPES": self.tmp / "data" / "shapes.csv",
-            "CAPACITY": self.tmp / "data" / "capacity.csv",
+            "CAPACITY": self.tmp / "data" / "capacity.csv", "SETTINGS": self.tmp / "data" / "settings.json",
             "RUN_STATUS": self.tmp / "data" / "run_status.json",
         }.items():
             p = unittest.mock.patch.object(rytas, name, value)
@@ -1087,6 +1087,56 @@ class WidgetData(unittest.TestCase):
         shapes = [["A", "0,0 1,0 1,1"], ["B", "2,2 3,2 3,3"], ["W", "4,4"], ["F1", "5,5"], ["X", "6,6"]]
         self.assertEqual(rytas.widget_map(game, secs, shapes),
                          [["0,0 1,0 1,1", 0.75], ["2,2 3,2 3,3", 1.0, 1], ["4,4", "w"], ["5,5", "f"], ["6,6", "c"]])
+
+
+class CenterImage(unittest.TestCase):
+    """The court-centre picture from the Sheet's link: saved with the page, SVG also as PNG."""
+    SVG = b'<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><circle cx="5" cy="5" r="4" fill="red"/></svg>'
+
+    def serve(self, body, ctype):
+        import http.server
+        import threading
+
+        class H(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+
+            def do_GET(self):
+                self.send_response(200)
+                self.send_header("Content-Type", ctype)
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+        srv = http.server.HTTPServer(("127.0.0.1", 0), H)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.addCleanup(srv.shutdown)
+        return f"http://127.0.0.1:{srv.server_port}/x"
+
+    def run_center(self, url):
+        import tempfile
+        d = Path(tempfile.mkdtemp())
+        with unittest.mock.patch.object(rytas, "_opener", None), \
+             unittest.mock.patch.dict("os.environ", {"no_proxy": "127.0.0.1", "NO_PROXY": "127.0.0.1"}):
+            return rytas.center_image(d, url), d
+
+    def test_png_and_svg(self):
+        png = b"\x89PNG\r\n\x1a\n" + b"0" * 20
+        name, d = self.run_center(self.serve(png, "image/png"))
+        self.assertTrue(name.startswith("center.png?v="))
+        self.assertEqual((d / "center.png").read_bytes(), png)
+        name, d = self.run_center(self.serve(self.SVG, "image/svg+xml"))
+        self.assertTrue((d / "center.svg").exists())
+        try:
+            import cairosvg  # noqa: F401
+            self.assertTrue(name.startswith("center.png?v="))
+            self.assertEqual((d / "center.png").read_bytes()[:4], b"\x89PNG")
+        except ImportError:
+            self.assertTrue(name.startswith("center.svg?v="))
+
+    def test_bad_or_empty_link_is_skipped(self):
+        self.assertEqual(self.run_center("")[0], None)
+        self.assertEqual(self.run_center("javascript:alert(1)")[0], None)
+        self.assertEqual(self.run_center(self.serve(b"<html>no</html>", "text/html"))[0], None)
 
 
 @unittest.skipUnless(__import__("shutil").which("node"), "node not installed")
