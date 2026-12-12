@@ -38,8 +38,10 @@ jobs:
           if [ -n "$KS_B64" ]; then
             echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/widget.jks"
             export KS_FILE="$RUNNER_TEMP/widget.jks"
+          elif [ "$GITHUB_REF" = refs/heads/main ]; then
+            echo "::error::No ANDROID_KEYSTORE secret: a release must be signed with the app's key"; exit 1
           else
-            echo "::warning::No ANDROID_KEYSTORE secret: debug-signed build (cannot update an installed app)"
+            echo "::warning::No ANDROID_KEYSTORE secret: debug-signed test build (cannot update an installed app)"
           fi
           gradle -p android assembleRelease --no-daemon --stacktrace
           cp android/app/build/outputs/apk/release/app-release.apk ryto-bilietai.apk
