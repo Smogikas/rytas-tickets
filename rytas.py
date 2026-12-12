@@ -1509,7 +1509,7 @@ def cmd_export(args):
             "membership": membership_table(ev, res), "popularity": popularity(res, ev, now),
             "warnings": health_warnings(ev, res, now)}
     (out / "data.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    (out / "widget.json").write_text(json.dumps(widget_data(games, data["updated"], now), ensure_ascii=False,
+    (out / "widget.json").write_text(json.dumps(widget_data(games, data["updated"], now, sections, shapes), ensure_ascii=False,
                                                 separators=(",", ":")), encoding="utf-8")
     print(f"Exported {len(games)} games to {out}")
     return 0
@@ -1532,18 +1532,40 @@ def sold_between(sales, a, b):
     return max(0, end - (pts[0][1] if before is None else before))
 
 
-def widget_data(games, updated, now):
+def widget_map(game, secs, shapes):
+    """The arena plan of one game for the big phone widget, coloured like the page's
+    '% užimta' map: [[points, value]], value = share taken 0..1 (season + sold + B Tribūna),
+    "c" not on sale, "w" taken off sale, "f" B Tribūna not on sale; a third item 1 = sold out."""
+    by_id = {x["id"]: x for x in secs}
+    fans = {f["id"] for f in game.get("fanSections", [])}
+    out = []
+    for sid, pts in shapes:
+        x = by_id.get(sid)
+        if x is None:
+            out.append([pts, "f" if sid in fans else "c"])
+        elif x["status"] == "closed":
+            out.append([pts, "w"])
+        else:
+            v = round((x["season"] + x["singles"] + (x.get("fans") or 0)) / (x["seats"] or 1), 3)
+            sold_out = x["status"] == "soldout" or (x["seats"] > 0 and x["available"] == 0)
+            out.append([pts, v, 1] if sold_out else [pts, v])
+    return out
+
+
+def widget_data(games, updated, now, sections=None, shapes=None):
     """widget.json for the phone widget: the next home game only (small, read every 30 min)."""
     nxt = min((g for g in games if not g["played"]), key=lambda g: g["start"], default=None)
     out = {"updated": updated, "game": None}
     if nxt:
         local = now.astimezone(ZoneInfo("Europe/Vilnius"))
         mid = local.replace(hour=0, minute=0, second=0, microsecond=0).astimezone(timezone.utc)
-        out["game"] = {k: nxt[k] for k in ("id", "comp", "opp", "start", "expected", "singles", "season",
+        out["game"] = {k: nxt[k] for k in ("id", "comp", "opp", "start", "expected", "singles", "season", "seats",
                                            "fans", "available")}
         out["game"].update(today=sold_between(nxt["sales"], mid, None),
                            yesterday=sold_between(nxt["sales"], mid - timedelta(days=1), mid),
                            day=local.strftime("%Y-%m-%d"))
+        if sections and shapes and shapes.get(nxt.get("conf")):
+            out["map"] = widget_map(nxt, sections.get(nxt["id"], []), shapes[nxt["conf"]])
     return out
 
 

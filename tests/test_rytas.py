@@ -1068,7 +1068,7 @@ class WidgetData(unittest.TestCase):
                  ["2026-12-11T23:00:00Z", 65], ["2026-12-12T13:00:00Z", 70]]
         g = lambda i, start, played: {"id": i, "comp": "LKL", "opp": "Šiaulių „Šiauliai“", "start": start,
                                       "played": played, "expected": 2421, "singles": 70, "season": 1672,
-                                      "fans": 0, "available": 1619, "sales": sales}
+                                      "fans": 0, "available": 1619, "seats": 4746, "sales": sales}
         games = [g("old", "2026-11-22T17:10:00Z", True), g("later", "2026-12-27T17:10:00Z", False),
                  g("next", "2026-12-12T17:10:00Z", False)]
         now = datetime(2026, 12, 12, 14, 0, tzinfo=timezone.utc)      # 16:00 in Vilnius
@@ -1078,6 +1078,15 @@ class WidgetData(unittest.TestCase):
         self.assertEqual((w["game"]["today"], w["game"]["yesterday"]), (10, 10))
         self.assertNotIn("sales", w["game"])
         self.assertIsNone(rytas.widget_data(games[:1], "x", now)["game"])
+
+    def test_arena_map_values_like_the_page(self):
+        game = {"fanSections": [{"id": "F1"}]}
+        secs = [{"id": "A", "status": "open", "season": 50, "singles": 25, "fans": 0, "seats": 100, "available": 25},
+                {"id": "B", "status": "soldout", "season": 10, "singles": 90, "seats": 100, "available": 0},
+                {"id": "W", "status": "closed", "season": 0, "singles": 0, "seats": 50, "available": 0}]
+        shapes = [["A", "0,0 1,0 1,1"], ["B", "2,2 3,2 3,3"], ["W", "4,4"], ["F1", "5,5"], ["X", "6,6"]]
+        self.assertEqual(rytas.widget_map(game, secs, shapes),
+                         [["0,0 1,0 1,1", 0.75], ["2,2 3,2 3,3", 1.0, 1], ["4,4", "w"], ["5,5", "f"], ["6,6", "c"]])
 
 
 if __name__ == "__main__":
