@@ -34,9 +34,50 @@ final class Render {
         try { return R.id.class.getField(name).getInt(null); } catch (Exception e) { return 0; }
     }
 
-    static RemoteViews build(Context c, JSONObject data, boolean update) {
-        Resources r = c.getResources();
+    /** The small widget; compact = too low for the breakdown line. */
+    static RemoteViews build(Context c, JSONObject data, boolean update, boolean compact) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget);
+        JSONObject g = common(c, v, data, update);
+        v.setViewVisibility(R.id.legend, compact || g == null ? View.GONE : View.VISIBLE);
+        if (g == null) {
+            bar(v, 0, 0, 0, 1);
+            return v;
+        }
+        NumberFormat nf = numbers(c);
+        long season = g.optLong("season"), fans = g.optLong("fans"), singles = g.optLong("singles");
+        long seats = g.optLong("seats", season + singles + g.optLong("available"));
+        bar(v, season, fans, singles, Math.max(1, seats + fans));   // like the page: seats + B Tribūna
+        Resources r = c.getResources();
+        v.setTextViewText(R.id.t_season, r.getString(R.string.l_season) + " " + nf.format(season));
+        v.setTextViewText(R.id.t_single, r.getString(R.string.l_single) + " " + nf.format(singles));
+        v.setTextViewText(R.id.t_fan, r.getString(R.string.l_fan) + " " + nf.format(fans));
+        v.setTextViewText(R.id.t_free, r.getString(R.string.l_free) + " " + nf.format(g.optLong("available")));
+        v.setViewVisibility(R.id.c_fan, fans > 0 ? View.VISIBLE : View.GONE);
+        return v;
+    }
+
+    /** The big widget: the arena plan coloured by how full each section is. */
+    static RemoteViews buildArena(Context c, JSONObject data, boolean update) {
+        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_arena);
+        JSONObject g = common(c, v, data, update);
+        long mv = Data.mapVersion(c);
+        if (mv > 0 && g != null) {
+            v.setImageViewUri(R.id.map_light, MapFiles.uri(MapDraw.FILES[0], mv));
+            v.setImageViewUri(R.id.map_dark, MapFiles.uri(MapDraw.FILES[1], mv));
+        }
+        boolean fans = g != null && g.optLong("fans") > 0;
+        v.setViewVisibility(R.id.fan_dot, fans ? View.VISIBLE : View.GONE);
+        v.setViewVisibility(R.id.fan_lbl, fans ? View.VISIBLE : View.GONE);
+        return v;
+    }
+
+    private static NumberFormat numbers(Context c) {
+        return NumberFormat.getIntegerInstance(lithuanian(c) ? new Locale("lt", "LT") : Locale.UK);
+    }
+
+    /** Header, number and footer, the same in both widgets; returns the game or null. */
+    private static JSONObject common(Context c, RemoteViews v, JSONObject data, boolean update) {
+        Resources r = c.getResources();
         v.setOnClickPendingIntent(R.id.root, open(c, Data.PAGE, 0));
         v.setViewVisibility(R.id.update, update ? View.VISIBLE : View.GONE);
         if (update) v.setOnClickPendingIntent(R.id.update, open(c, Data.APK, 1));
@@ -50,10 +91,9 @@ final class Render {
             v.setTextViewText(R.id.num, "–");
             v.setTextViewText(R.id.today, "");
             v.setTextViewText(R.id.upd, data == null ? "" : updatedText(c, data.optString("updated")));
-            bar(v, 0, 0, 0, 1);
-            return v;
+            return null;
         }
-        NumberFormat nf = NumberFormat.getIntegerInstance(lithuanian(c) ? new Locale("lt", "LT") : Locale.UK);
+        NumberFormat nf = numbers(c);
         v.setViewVisibility(R.id.comp, View.VISIBLE);
         v.setTextViewText(R.id.comp, g.optString("comp"));
         v.setTextViewText(R.id.opp, g.optString("opp"));
@@ -65,10 +105,7 @@ final class Render {
                 ? r.getString(R.string.sold_today, nf.format(g.optLong("today")), nf.format(g.optLong("yesterday")))
                 : "");
         v.setTextViewText(R.id.upd, updatedText(c, data.optString("updated")));
-        long season = g.optLong("season"), fans = g.optLong("fans"), singles = g.optLong("singles");
-        long seats = g.optLong("seats", season + singles + g.optLong("available"));
-        bar(v, season, fans, singles, Math.max(1, seats + fans));   // like the page: seats + B Tribūna
-        return v;
+        return g;
     }
 
     /** The page's bar: season tickets | B Tribūna | singles | free, in 40 segments. */

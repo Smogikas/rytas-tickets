@@ -11,4 +11,7 @@
     <color name="fan">#9C83C9</color>
     <color name="single">#E0A458</color>
     <color name="free">#36393D</color>
+    <color name="low">#26355A</color>
+    <color name="mid">#2A9D8F</color>
+    <color name="high">#F2C14E</color>
 </resources>

@@ -29,5 +29,23 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_info" />
         </receiver>
+        <receiver
+            android:name=".ArenaWidgetProvider"
+            android:exported="true"
+            android:label="@string/arena_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_arena_info" />
+        </receiver>
+
+        <!-- read-only: the two arena pictures, for the home screen -->
+        <provider
+            android:name=".MapFiles"
+            android:authorities="lt.smogikas.rytas.map"
+            android:exported="true"
+            android:grantUriPermissions="true" />
     </application>
 </manifest>

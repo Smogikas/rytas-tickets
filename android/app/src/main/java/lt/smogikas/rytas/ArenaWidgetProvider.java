@@ -1,0 +1,25 @@
+package lt.smogikas.rytas;
+
+import android.appwidget.AppWidgetManager;
+import android.appwidget.AppWidgetProvider;
+import android.content.Context;
+
+/** The big widget (arena plan); data and refresh are shared with the small one. */
+public class ArenaWidgetProvider extends AppWidgetProvider {
+    @Override
+    public void onUpdate(final Context context, AppWidgetManager manager, int[] ids) {
+        WidgetProvider.pushAll(context);
+        final PendingResult result = goAsync();
+        final Context app = context.getApplicationContext();
+        new Thread(new Runnable() {
+            @Override public void run() {
+                try {
+                    Data.refresh(app);
+                    WidgetProvider.pushAll(app);
+                } finally {
+                    result.finish();
+                }
+            }
+        }).start();
+    }
+}

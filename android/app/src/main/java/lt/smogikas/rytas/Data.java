@@ -38,8 +38,10 @@ final class Data {
     static void refresh(Context c) {
         try {
             String s = get(WIDGET_JSON + "?t=" + System.currentTimeMillis() / 60000);  // past caches
-            new JSONObject(s);                                                       // valid?
+            JSONObject j = new JSONObject(s);                                        // valid?
+            boolean changed = !s.equals(prefs(c).getString("json", null));
             prefs(c).edit().putString("json", s).apply();
+            if (changed || mapVersion(c) == 0) drawMap(c, j);
         } catch (Exception ignored) {
             // offline or the page is being updated: keep showing the last data
         }
@@ -52,6 +54,16 @@ final class Data {
             } catch (Exception ignored) {
             }
         }
+    }
+
+    /** Arena pictures for the big widget; a new version number makes the home screen reload them. */
+    private static void drawMap(Context c, JSONObject j) {
+        if (MapDraw.write(c, j.optJSONArray("map")))
+            prefs(c).edit().putLong("mapv", System.currentTimeMillis()).apply();
+    }
+
+    static long mapVersion(Context c) {
+        return prefs(c).getLong("mapv", 0);
     }
 
     static int myVersion(Context c) {

@@ -19,6 +19,14 @@
     <string name="update_btn">Download the new version</string>
     <string name="update_text">A new version of the app is out. Download it and install it over this one: the widget stays on your home screen.</string>
     <string name="version">Version %s</string>
+    <string name="arena_name">Rytas: arena plan</string>
+    <string name="arena_desc">Arena plan: how full each section is, and the expected crowd</string>
+    <string name="full_100">100% taken</string>
+    <string name="l_season">Season tickets</string>
+    <string name="l_fan">B Tribūna</string>
+    <string name="l_single">Sold</string>
+    <string name="l_free">Free</string>
+    <string name="add_arena">Add the arena plan widget</string>
     <string-array name="weekdays">
         <item>Sun</item><item>Mon</item><item>Tue</item><item>Wed</item><item>Thu</item><item>Fri</item><item>Sat</item>
     </string-array>

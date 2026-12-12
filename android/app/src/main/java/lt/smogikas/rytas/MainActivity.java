@@ -18,7 +18,7 @@ import android.widget.TextView;
 
 /** The app's only screen: what the widget is, a live preview, "add to home screen", updates. */
 public class MainActivity extends Activity {
-    private FrameLayout preview;
+    private FrameLayout preview, previewBig;
     private LinearLayout updateBox;
 
     @Override
@@ -40,7 +40,7 @@ public class MainActivity extends Activity {
         col.addView(intro);
 
         preview = new FrameLayout(this);
-        col.addView(preview, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(160)));
+        col.addView(preview, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(190)));
 
         updateBox = new LinearLayout(this);
         updateBox.setOrientation(LinearLayout.VERTICAL);
@@ -58,6 +58,18 @@ public class MainActivity extends Activity {
                 @Override public void onClick(View v) {
                     if (Build.VERSION.SDK_INT >= 26)
                         m.requestPinAppWidget(new ComponentName(MainActivity.this, WidgetProvider.class), null, null);
+                }
+            }));
+        }
+        previewBig = new FrameLayout(this);
+        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(380));
+        bl.topMargin = dp(24);
+        col.addView(previewBig, bl);
+        if (Build.VERSION.SDK_INT >= 26 && m.isRequestPinAppWidgetSupported()) {
+            col.addView(button(getString(R.string.add_arena), true, new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    if (Build.VERSION.SDK_INT >= 26)
+                        m.requestPinAppWidget(new ComponentName(MainActivity.this, ArenaWidgetProvider.class), null, null);
                 }
             }));
         }
@@ -95,8 +107,11 @@ public class MainActivity extends Activity {
     private void show() {
         boolean update = Data.updateAvailable(this);
         preview.removeAllViews();
-        View w = Render.build(this, Data.cached(this), update).apply(this, preview);
+        View w = Render.build(this, Data.cached(this), update, false).apply(this, preview);
         preview.addView(w, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        previewBig.removeAllViews();
+        previewBig.addView(Render.buildArena(this, Data.cached(this), update).apply(this, previewBig),
+                new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         updateBox.setVisibility(update ? View.VISIBLE : View.GONE);
     }
 

@@ -19,6 +19,14 @@
     <string name="update_btn">Atsisiųsti naują versiją</string>
     <string name="update_text">Išleista nauja programėlės versija. Atsisiųskite ir įdiekite ją ant šios: valdiklis liks pagrindiniame ekrane.</string>
     <string name="version">Versija %s</string>
+    <string name="arena_name">Rytas: arenos planas</string>
+    <string name="arena_desc">Arenos planas: kiek užpildytas kiekvienas sektorius ir laukiama žiūrovų</string>
+    <string name="full_100">100% užimta</string>
+    <string name="l_season">Abonementai</string>
+    <string name="l_fan">B Tribūna</string>
+    <string name="l_single">Parduoti</string>
+    <string name="l_free">Laisvi</string>
+    <string name="add_arena">Pridėti arenos plano valdiklį</string>
     <string-array name="weekdays">
         <item>sk</item><item>pr</item><item>an</item><item>tr</item><item>kt</item><item>pn</item><item>št</item>
     </string-array>
