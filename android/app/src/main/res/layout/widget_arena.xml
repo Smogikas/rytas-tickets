@@ -33,8 +33,23 @@
         <ImageView android:id="@+id/map_dark" android:layout_width="match_parent" android:layout_height="match_parent"
             android:scaleType="fitCenter" android:visibility="gone" />
     </FrameLayout>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
-        android:gravity="center_vertical" android:orientation="horizontal">
+    <LinearLayout android:id="@+id/legend_seats" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="6dp" android:gravity="center_vertical" android:orientation="horizontal">
+        <ImageView android:layout_width="7dp" android:layout_height="7dp" android:layout_marginLeft="0dp" android:src="@drawable/dseat_s" />
+        <TextView android:id="@+id/ls_s" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="4dp"
+            android:maxLines="1" android:text="@string/l_season" android:textColor="@color/muted" android:textSize="10sp" />
+        <ImageView android:layout_width="7dp" android:layout_height="7dp" android:layout_marginLeft="9dp" android:src="@drawable/dseat_o" />
+        <TextView android:id="@+id/ls_o" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="4dp"
+            android:maxLines="1" android:text="@string/l_single" android:textColor="@color/muted" android:textSize="10sp" />
+        <ImageView android:layout_width="7dp" android:layout_height="7dp" android:layout_marginLeft="9dp" android:src="@drawable/dseat_a" />
+        <TextView android:id="@+id/ls_a" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="4dp"
+            android:maxLines="1" android:text="@string/l_free" android:textColor="@color/muted" android:textSize="10sp" />
+        <ImageView android:layout_width="7dp" android:layout_height="7dp" android:layout_marginLeft="9dp" android:id="@+id/ls_fdot" android:src="@drawable/dseat_f" />
+        <TextView android:id="@+id/ls_f" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="4dp"
+            android:maxLines="1" android:text="@string/l_fan" android:textColor="@color/muted" android:textSize="10sp" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/legend_fill" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
+        android:gravity="center_vertical" android:orientation="horizontal" android:visibility="gone">
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0%"
             android:textColor="@color/muted" android:textSize="10sp" />
         <ImageView android:layout_width="70dp" android:layout_height="6dp" android:layout_marginLeft="5dp"

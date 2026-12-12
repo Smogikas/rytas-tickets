@@ -22,15 +22,18 @@ final class MapDraw {
 
     // the page's colours (index.html): light and dark theme
     private static final int[][] PAL = {
-        // low, mid, high, line, seat-line (not on sale), muted (taken off sale), fan, court
-        {0xFFF0E2C8, 0xFFCF9F67, 0xFF7B4A23, 0xFFE2D3BA, 0xFFB8A386, 0xFF6B5644, 0xFF8E3B46, 0xFFD8C7A8},
-        {0xFF26355A, 0xFF2A9D8F, 0xFFF2C14E, 0xFF36393D, 0xFF5A5E63, 0xFFA6A39C, 0xFF9C83C9, 0xFF45494E},
+        // low, mid, high, line, seat-line (not on sale), muted (taken off sale), fan, court,
+        // seat dots: season, sold, free, free outline (0 = none), B Tribūna, withdrawn/closed seat
+        {0xFFF0E2C8, 0xFFCF9F67, 0xFF7B4A23, 0xFFE2D3BA, 0xFFB8A386, 0xFF6B5644, 0xFF8E3B46, 0xFFD8C7A8,
+         0xFF0F8278, 0xFFE08A1E, 0xFFFFFFFF, 0xFFA8977F, 0xFF7C5CB8, 0xFFEFE5D2},
+        {0xFF26355A, 0xFF2A9D8F, 0xFFF2C14E, 0xFF36393D, 0xFF5A5E63, 0xFFA6A39C, 0xFF9C83C9, 0xFF45494E,
+         0xFF3F8F88, 0xFFE0A458, 0xFFD9DDD4, 0, 0xFF9C83C9, 0xFF232528},
     };
     static final String[] FILES = {"map-light.png", "map-dark.png"};
-    private static final int WIDTH = 1000;   // pixels
+    private static final int WIDTH = 1000, WIDTH_SEATS = 1600;   // pixels
 
-    /** Writes both pictures; returns false when there is no map. */
-    static boolean write(Context c, JSONArray map) {
+    /** Writes both pictures (seat dots when given, else sections by % taken); false when there is no map. */
+    static boolean write(Context c, JSONArray map, org.json.JSONObject seats) {
         if (map == null || map.length() == 0) return false;
         try {
             List<float[]> polys = new ArrayList<>();
@@ -48,7 +51,7 @@ final class MapDraw {
             }
             box.inset(-8, -8);
             for (int t = 0; t < 2; t++) {
-                Bitmap b = draw(map, polys, box, PAL[t]);
+                Bitmap b = draw(map, polys, box, PAL[t], seats);
                 File f = new File(c.getFilesDir(), FILES[t]);
                 File tmp = new File(c.getFilesDir(), FILES[t] + ".tmp");
                 FileOutputStream out = new FileOutputStream(tmp);
@@ -63,9 +66,12 @@ final class MapDraw {
         }
     }
 
-    private static Bitmap draw(JSONArray map, List<float[]> polys, RectF box, int[] pal) throws Exception {
-        float s = WIDTH / box.width();
-        Bitmap bmp = Bitmap.createBitmap(WIDTH, Math.round(box.height() * s), Bitmap.Config.ARGB_8888);
+    private static Bitmap draw(JSONArray map, List<float[]> polys, RectF box, int[] pal, org.json.JSONObject seats) throws Exception {
+        String dots = seats == null ? "" : seats.optString("d");
+        boolean seatView = dots.length() > 0;
+        int w = seatView ? WIDTH_SEATS : WIDTH;
+        float s = w / box.width();
+        Bitmap bmp = Bitmap.createBitmap(w, Math.round(box.height() * s), Bitmap.Config.ARGB_8888);
         Canvas cv = new Canvas(bmp);
         cv.scale(s, s);
         cv.translate(-box.left, -box.top);
@@ -94,6 +100,10 @@ final class MapDraw {
             line.setPathEffect(null);
             line.setStrokeWidth(2.5f * px);
             line.setColor(pal[3]);
+            if (seatView && (v instanceof Number || "f".equals(v))) {   // seat view: outline, dots on top
+                cv.drawPath(p, line);
+                continue;
+            }
             if (v instanceof Number) {
                 fill.setColor(scale(pal, ((Number) v).floatValue()));
                 cv.drawPath(p, fill);
@@ -116,7 +126,30 @@ final class MapDraw {
             }
             cv.drawPath(p, line);
         }
+        if (seatView) drawDots(cv, dots, pal, px);
         return bmp;
+    }
+
+    /** "x,y,category,radius;..." from widget-seats.json (placed like the page's seat view). */
+    private static void drawDots(Canvas cv, String dots, int[] pal, float px) {
+        Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG);
+        Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG);
+        ring.setStyle(Paint.Style.STROKE);
+        ring.setStrokeWidth(Math.max(0.5f, 1.2f * px));
+        for (String d : dots.split(";")) {
+            String[] q = d.split(",");
+            if (q.length < 4) continue;
+            float x = Float.parseFloat(q[0]), y = Float.parseFloat(q[1]), r = Float.parseFloat(q[3]);
+            char cat = q[2].isEmpty() ? 'A' : q[2].charAt(0);
+            int color = cat == 'S' ? pal[8] : cat == 'O' || cat == 'B' ? pal[9] : cat == 'F' ? pal[12]
+                    : cat == 'C' ? pal[13] : pal[10];
+            dot.setColor(color);
+            cv.drawCircle(x, y, r, dot);
+            if ((cat == 'A' && pal[11] != 0) || cat == 'C') {
+                ring.setColor(cat == 'C' ? pal[4] : pal[11]);
+                cv.drawCircle(x, y, r, ring);
+            }
+        }
     }
 
     private static Path path(float[] xy) {

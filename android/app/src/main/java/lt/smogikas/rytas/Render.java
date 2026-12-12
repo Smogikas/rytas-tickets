@@ -65,9 +65,13 @@ final class Render {
             v.setImageViewUri(R.id.map_light, MapFiles.uri(MapDraw.FILES[0], mv));
             v.setImageViewUri(R.id.map_dark, MapFiles.uri(MapDraw.FILES[1], mv));
         }
-        boolean fans = g != null && g.optLong("fans") > 0;
+        boolean fans = g != null && g.optLong("fans") > 0, seats = Data.seatsMode(c);
+        v.setViewVisibility(R.id.legend_seats, seats ? View.VISIBLE : View.GONE);
+        v.setViewVisibility(R.id.legend_fill, seats ? View.GONE : View.VISIBLE);
         v.setViewVisibility(R.id.fan_dot, fans ? View.VISIBLE : View.GONE);
         v.setViewVisibility(R.id.fan_lbl, fans ? View.VISIBLE : View.GONE);
+        v.setViewVisibility(R.id.ls_fdot, fans ? View.VISIBLE : View.GONE);
+        v.setViewVisibility(R.id.ls_f, fans ? View.VISIBLE : View.GONE);
         return v;
     }
 

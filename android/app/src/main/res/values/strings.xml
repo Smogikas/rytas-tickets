@@ -27,6 +27,9 @@
     <string name="l_single">Sold</string>
     <string name="l_free">Free</string>
     <string name="add_arena">Add the arena plan widget</string>
+    <string name="mode_seats">Seats</string>
+    <string name="mode_fill">% taken</string>
+    <string name="arena_mode">The arena plan widget shows:</string>
     <string-array name="weekdays">
         <item>Sun</item><item>Mon</item><item>Tue</item><item>Wed</item><item>Thu</item><item>Fri</item><item>Sat</item>
     </string-array>

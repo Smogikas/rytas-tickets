@@ -193,7 +193,8 @@ jobs:
           RUN_OUTCOMES: snap=${{ steps.snap.outcome }} disc=${{ steps.disc.outcome }} save=${{ steps.save.outcome }}
         run: |
           python rytas.py export _site
-          cp site/index.html _site/
+          cp site/index.html site/seatfit.js _site/
+          node tools/widget_seats.js _site || echo "widget seats skipped"
           python rytas.py report > report.txt 2>&1 || true
           cat report.txt
           python rytas.py capacity > capacity.txt 2>&1 || true
@@ -257,7 +258,8 @@ jobs:
           python rytas.py final
           python sheets.py push
           python rytas.py export _site
-          cp site/index.html _site/
+          cp site/index.html site/seatfit.js _site/
+          node tools/widget_seats.js _site || echo "widget seats skipped"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

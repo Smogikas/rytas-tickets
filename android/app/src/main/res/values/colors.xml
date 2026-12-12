@@ -14,4 +14,9 @@
     <color name="low">#F0E2C8</color>
     <color name="mid">#CF9F67</color>
     <color name="high">#7B4A23</color>
+    <color name="seat_s">#0F8278</color>
+    <color name="seat_o">#E08A1E</color>
+    <color name="seat_a">#FFFFFF</color>
+    <color name="seat_a_line">#A8977F</color>
+    <color name="seat_f">#7C5CB8</color>
 </resources>

@@ -27,6 +27,9 @@
     <string name="l_single">Parduoti</string>
     <string name="l_free">Laisvi</string>
     <string name="add_arena">Pridėti arenos plano valdiklį</string>
+    <string name="mode_seats">Vietos</string>
+    <string name="mode_fill">% užimta</string>
+    <string name="arena_mode">Arenos plano valdiklyje rodyti:</string>
     <string-array name="weekdays">
         <item>sk</item><item>pr</item><item>an</item><item>tr</item><item>kt</item><item>pn</item><item>št</item>
     </string-array>

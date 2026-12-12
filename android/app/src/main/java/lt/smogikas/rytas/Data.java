@@ -17,6 +17,7 @@ import java.util.regex.Pattern;
 final class Data {
     static final String PAGE = "https://smogikas.github.io/rytas-tickets/";
     static final String WIDGET_JSON = PAGE + "widget.json";
+    static final String SEATS_JSON = PAGE + "widget-seats.json";   // seat dots for the big widget
     static final String LATEST_API = "https://api.github.com/repos/Smogikas/rytas-tickets/releases/latest";
     static final String APK = "https://github.com/Smogikas/rytas-tickets/releases/latest/download/ryto-bilietai.apk";
     private static final long UPDATE_CHECK_EVERY = 12L * 3600 * 1000;   // GitHub, twice a day
@@ -41,6 +42,14 @@ final class Data {
             JSONObject j = new JSONObject(s);                                        // valid?
             boolean changed = !s.equals(prefs(c).getString("json", null));
             prefs(c).edit().putString("json", s).apply();
+            if (changed && seatsMode(c)) {
+                try {
+                    String d = get(SEATS_JSON + "?t=" + System.currentTimeMillis() / 60000);
+                    new JSONObject(d);
+                    writeFile(c, "seats.json", d);
+                } catch (Exception ignored) {
+                }
+            }
             if (changed || mapVersion(c) == 0) drawMap(c, j);
         } catch (Exception ignored) {
             // offline or the page is being updated: keep showing the last data
@@ -58,8 +67,45 @@ final class Data {
 
     /** Arena pictures for the big widget; a new version number makes the home screen reload them. */
     private static void drawMap(Context c, JSONObject j) {
-        if (MapDraw.write(c, j.optJSONArray("map")))
+        JSONObject seats = null;
+        if (seatsMode(c)) {
+            try {
+                seats = new JSONObject(readFile(c, "seats.json"));
+                if (j.optJSONObject("game") == null || !seats.optString("id").equals(j.optJSONObject("game").optString("id")))
+                    seats = null;                                   // dots of another game
+            } catch (Exception ignored) {
+            }
+        }
+        if (MapDraw.write(c, j.optJSONArray("map"), seats))
             prefs(c).edit().putLong("mapv", System.currentTimeMillis()).apply();
+    }
+
+    /** Big widget: each seat (true, default) or sections by % taken. */
+    static boolean seatsMode(Context c) {
+        return prefs(c).getBoolean("seats_mode", true);
+    }
+
+    /** Switch the big widget's view; fetches the seat dots if needed. Network: off the main thread. */
+    static void setSeatsMode(Context c, boolean on) {
+        prefs(c).edit().putBoolean("seats_mode", on).remove("json").apply();   // forces a fresh download + redraw
+        refresh(c);
+        JSONObject j = cached(c);
+        if (j != null) drawMap(c, j);
+    }
+
+    private static void writeFile(Context c, String name, String text) throws Exception {
+        java.io.FileOutputStream out = c.openFileOutput(name, Context.MODE_PRIVATE);
+        out.write(text.getBytes("UTF-8"));
+        out.close();
+    }
+
+    private static String readFile(Context c, String name) throws Exception {
+        java.io.FileInputStream in = c.openFileInput(name);
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        byte[] buf = new byte[8192];
+        for (int n; (n = in.read(buf)) > 0; ) out.write(buf, 0, n);
+        in.close();
+        return out.toString("UTF-8");
     }
 
     static long mapVersion(Context c) {

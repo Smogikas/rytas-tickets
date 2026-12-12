@@ -1089,5 +1089,43 @@ class WidgetData(unittest.TestCase):
                          [["0,0 1,0 1,1", 0.75], ["2,2 3,2 3,3", 1.0, 1], ["4,4", "w"], ["5,5", "f"], ["6,6", "c"]])
 
 
+@unittest.skipUnless(__import__("shutil").which("node"), "node not installed")
+class PageScripts(unittest.TestCase):
+    """The page's script and seatfit.js parse; the widget's seat dots come out of seatfit.js."""
+    ROOT = Path(__file__).resolve().parent.parent
+
+    def test_page_script_parses(self):
+        import re
+        import subprocess
+        import tempfile
+        html = (self.ROOT / "site" / "index.html").read_text(encoding="utf-8")
+        main = re.search(r"<script>\n(.*?)</script>", html, re.S).group(1)
+        self.assertIn('<script src="seatfit.js"></script>', html)
+        with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as f:
+            f.write((self.ROOT / "site" / "seatfit.js").read_text(encoding="utf-8") + "\n" + main)
+        r = subprocess.run(["node", "--check", f.name], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+    def test_widget_seats(self):
+        import subprocess
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            (d / "seats").mkdir()
+            seats = [[str(r), str(p), p * 20, r * 20, "S" if p < 4 else "A", 10, 1, None] for r in range(1, 6) for p in range(1, 11)]
+            (d / "widget.json").write_text(json.dumps({"game": {"id": "E1"}}))
+            (d / "data.json").write_text(json.dumps({"games": [{"id": "E1", "conf": "C"}],
+                                                     "shapes": {"C": [["S1", "100,100 300,100 300,160 100,160"]]}}))
+            (d / "seats" / "E1.json").write_text(json.dumps({"S1": seats}))
+            r = subprocess.run(["node", str(self.ROOT / "tools" / "widget_seats.js"), str(d)], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            w = json.loads((d / "widget-seats.json").read_text())
+            dots = [x.split(",") for x in w["d"].split(";")]
+            self.assertEqual((w["id"], len(dots)), ("E1", 50))
+            self.assertEqual(sum(1 for x in dots if x[2] == "S"), 15)
+            for x, y, _c, _r in dots:                       # inside the section's outline
+                self.assertTrue(100 <= float(x) <= 300 and 100 <= float(y) <= 160)
+
+
 if __name__ == "__main__":
     unittest.main()

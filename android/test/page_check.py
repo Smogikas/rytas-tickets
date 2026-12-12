@@ -1,0 +1,52 @@
+"""Page check before publishing a page change: the branch's site/ with the live data, served
+locally, in Chromium: arena seat view (light, dark) and the games tab, no script errors.
+Also builds widget-seats.json with tools/widget_seats.js. Screenshots go to shots/."""
+import json
+import os
+import subprocess
+import sys
+import urllib.request
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+LIVE = "https://smogikas.github.io/rytas-tickets/"
+site = Path("preview")
+(site / "seats").mkdir(parents=True, exist_ok=True)
+for f in ("data.json", "widget.json"):
+    (site / f).write_bytes(urllib.request.urlopen(LIVE + f, timeout=30).read())
+gid = json.loads((site / "widget.json").read_text())["game"]["id"]
+(site / "seats" / f"{gid}.json").write_bytes(urllib.request.urlopen(f"{LIVE}seats/{gid}.json", timeout=30).read())
+for f in ("index.html", "seatfit.js"):
+    (site / f).write_bytes(Path("site", f).read_bytes())
+subprocess.run(["node", "tools/widget_seats.js", str(site)], check=True)
+os.makedirs("shots", exist_ok=True)
+(Path("shots") / "widget-seats.json").write_bytes((site / "widget-seats.json").read_bytes())
+
+server = subprocess.Popen([sys.executable, "-m", "http.server", "8765", "-d", str(site)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+errors = []
+try:
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        for theme in ("light", "dark"):
+            pg = b.new_page(viewport={"width": 1200, "height": 1400}, color_scheme=theme)
+            pg.on("pageerror", lambda e: errors.append(str(e)))
+            pg.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+            pg.goto("http://localhost:8765/", wait_until="networkidle")
+            pg.wait_for_timeout(1500)
+            if theme == "light":
+                pg.screenshot(path="shots/page-games.png")
+            pg.get_by_role("button", name="Arenos planas").first.click()
+            pg.wait_for_timeout(800)
+            pg.get_by_role("button", name="Vietos").first.click()
+            pg.wait_for_timeout(2500)
+            n = pg.locator("#mapSeats circle").count()
+            print(theme, "seat dots on the page:", n)
+            if n < 100:
+                errors.append(f"only {n} seat dots in the page's seat view ({theme})")
+            pg.screenshot(path=f"shots/page-seats-{theme}.png")
+        b.close()
+finally:
+    server.terminate()
+print("errors:", errors)
+sys.exit(1 if errors else 0)

@@ -20,6 +20,7 @@ import android.widget.TextView;
 public class MainActivity extends Activity {
     private FrameLayout preview, previewBig;
     private LinearLayout updateBox;
+    private TextView seatsBtn, fillBtn;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -61,9 +62,30 @@ public class MainActivity extends Activity {
                 }
             }));
         }
+        TextView modeLbl = text(getString(R.string.arena_mode), 14, R.color.muted);
+        modeLbl.setPadding(0, dp(24), 0, 0);
+        col.addView(modeLbl);
+        LinearLayout modes = new LinearLayout(this);
+        modes.setOrientation(LinearLayout.HORIZONTAL);
+        seatsBtn = button(getString(R.string.mode_seats), false, new View.OnClickListener() {
+            @Override public void onClick(View v) { setMode(true); }
+        });
+        fillBtn = button(getString(R.string.mode_fill), false, new View.OnClickListener() {
+            @Override public void onClick(View v) { setMode(false); }
+        });
+        for (TextView b : new TextView[]{seatsBtn, fillBtn}) {
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
+            lp.topMargin = dp(8);
+            lp.rightMargin = b == seatsBtn ? dp(6) : 0;
+            lp.leftMargin = b == fillBtn ? dp(6) : 0;
+            modes.addView(b, lp);
+        }
+        col.addView(modes);
+        markMode();
+
         previewBig = new FrameLayout(this);
         LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(380));
-        bl.topMargin = dp(24);
+        bl.topMargin = dp(12);
         col.addView(previewBig, bl);
         if (Build.VERSION.SDK_INT >= 26 && m.isRequestPinAppWidgetSupported()) {
             col.addView(button(getString(R.string.add_arena), true, new View.OnClickListener() {
@@ -113,6 +135,37 @@ public class MainActivity extends Activity {
         previewBig.addView(Render.buildArena(this, Data.cached(this), update).apply(this, previewBig),
                 new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         updateBox.setVisibility(update ? View.VISIBLE : View.GONE);
+    }
+
+    private void markMode() {
+        boolean on = Data.seatsMode(this);
+        style(seatsBtn, on);
+        style(fillBtn, !on);
+    }
+
+    private void style(TextView b, boolean selected) {
+        b.setBackgroundResource(selected ? R.drawable.button_bg : R.drawable.button2_bg);
+        b.setTextColor(getResources().getColor(selected ? R.color.accent_ink : R.color.ink));
+    }
+
+    /** Switch the big widget between seat dots and % taken, redraw it and the preview. */
+    private void setMode(final boolean seats) {
+        if (seats == Data.seatsMode(this)) return;
+        final android.content.Context app = getApplicationContext();
+        new Thread(new Runnable() {
+            @Override public void run() {
+                Data.setSeatsMode(app, seats);
+                runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                        if (!isFinishing()) { markMode(); show(); }
+                        WidgetProvider.pushAll(app);
+                    }
+                });
+            }
+        }).start();
+        // the selection shows at once
+        style(seatsBtn, seats);
+        style(fillBtn, !seats);
     }
 
     private void browse(String url) {
