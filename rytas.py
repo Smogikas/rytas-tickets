@@ -1509,8 +1509,42 @@ def cmd_export(args):
             "membership": membership_table(ev, res), "popularity": popularity(res, ev, now),
             "warnings": health_warnings(ev, res, now)}
     (out / "data.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (out / "widget.json").write_text(json.dumps(widget_data(games, data["updated"], now), ensure_ascii=False,
+                                                separators=(",", ":")), encoding="utf-8")
     print(f"Exported {len(games)} games to {out}")
     return 0
+
+
+def sold_between(sales, a, b):
+    """Single tickets sold in [a, b): the page's soldBetween() (index.html), so the phone
+    widget shows the same 'Šiandien' / 'Vakar' numbers as the game cards."""
+    pts = [(parse_ts(h) - timedelta(hours=1), n) for h, n in sales]
+    if not pts:
+        return 0
+    before = end = None
+    for x, y in pts:
+        if x < a:
+            before = y
+        if b is None or x < b:
+            end = y
+    if end is None:
+        return 0
+    return max(0, end - (pts[0][1] if before is None else before))
+
+
+def widget_data(games, updated, now):
+    """widget.json for the phone widget: the next home game only (small, read every 30 min)."""
+    nxt = min((g for g in games if not g["played"]), key=lambda g: g["start"], default=None)
+    out = {"updated": updated, "game": None}
+    if nxt:
+        local = now.astimezone(ZoneInfo("Europe/Vilnius"))
+        mid = local.replace(hour=0, minute=0, second=0, microsecond=0).astimezone(timezone.utc)
+        out["game"] = {k: nxt[k] for k in ("id", "comp", "opp", "start", "expected", "singles", "season",
+                                           "fans", "available")}
+        out["game"].update(today=sold_between(nxt["sales"], mid, None),
+                           yesterday=sold_between(nxt["sales"], mid - timedelta(days=1), mid),
+                           day=local.strftime("%Y-%m-%d"))
+    return out
 
 
 def main(argv=None):

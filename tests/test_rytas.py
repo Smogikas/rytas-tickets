@@ -1062,5 +1062,23 @@ class RealHttp(unittest.TestCase):
             self.assertEqual(bodies, [])
 
 
+class WidgetData(unittest.TestCase):
+    def test_next_game_and_today_like_the_page(self):
+        sales = [["2026-12-10T10:00:00Z", 50], ["2026-12-11T10:00:00Z", 60],
+                 ["2026-12-11T23:00:00Z", 65], ["2026-12-12T13:00:00Z", 70]]
+        g = lambda i, start, played: {"id": i, "comp": "LKL", "opp": "Šiaulių „Šiauliai“", "start": start,
+                                      "played": played, "expected": 2421, "singles": 70, "season": 1672,
+                                      "fans": 0, "available": 1619, "sales": sales}
+        games = [g("old", "2026-11-22T17:10:00Z", True), g("later", "2026-12-27T17:10:00Z", False),
+                 g("next", "2026-12-12T17:10:00Z", False)]
+        now = datetime(2026, 12, 12, 14, 0, tzinfo=timezone.utc)      # 16:00 in Vilnius
+        w = rytas.widget_data(games, "2026-12-12T13:12:00Z", now)
+        self.assertEqual(w["updated"], "2026-12-12T13:12:00Z")
+        self.assertEqual((w["game"]["id"], w["game"]["expected"], w["game"]["day"]), ("next", 2421, "2026-12-12"))
+        self.assertEqual((w["game"]["today"], w["game"]["yesterday"]), (10, 10))
+        self.assertNotIn("sales", w["game"])
+        self.assertIsNone(rytas.widget_data(games[:1], "x", now)["game"])
+
+
 if __name__ == "__main__":
     unittest.main()
