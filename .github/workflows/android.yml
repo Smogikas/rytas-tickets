@@ -6,7 +6,8 @@ name: Android widget
 on:
   push:
     branches: [main, "widget-*"]
-    paths: ["android/**", ".github/workflows/android.yml", "site/**", "tools/**"]
+    # only app changes make a new version (page changes are checked on widget-* test branches by hand)
+    paths: ["android/**", ".github/workflows/android.yml"]
   workflow_dispatch:
 
 permissions:
