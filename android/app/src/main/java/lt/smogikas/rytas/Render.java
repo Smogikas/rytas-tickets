@@ -66,7 +66,8 @@ final class Render {
                 : "");
         v.setTextViewText(R.id.upd, updatedText(c, data.optString("updated")));
         long season = g.optLong("season"), fans = g.optLong("fans"), singles = g.optLong("singles");
-        bar(v, season, fans, singles, Math.max(1, g.optLong("seats") + fans));   // like the page: seats + B Tribūna
+        long seats = g.optLong("seats", season + singles + g.optLong("available"));
+        bar(v, season, fans, singles, Math.max(1, seats + fans));   // like the page: seats + B Tribūna
         return v;
     }
 
