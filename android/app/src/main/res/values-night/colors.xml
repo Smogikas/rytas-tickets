@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#1B1C1E</color>
+    <color name="panel">#232528</color>
+    <color name="ink">#ECE9E3</color>
+    <color name="muted">#A6A39C</color>
+    <color name="line">#36393D</color>
+    <color name="accent">#E0A458</color>
+    <color name="accent_ink">#1B1C1E</color>
+    <color name="season">#3F8F88</color>
+    <color name="fan">#9C83C9</color>
+    <color name="single">#E0A458</color>
+    <color name="free">#36393D</color>
+</resources>

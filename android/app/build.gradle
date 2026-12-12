@@ -1,0 +1,39 @@
+plugins { id "com.android.application" }
+
+// versionCode = the Android workflow's run number (always grows), given by the workflow
+def vc = (System.getenv("VERSION_CODE") ?: "1") as int
+
+android {
+    namespace "lt.smogikas.rytas"
+    compileSdk 34
+    defaultConfig {
+        applicationId "lt.smogikas.rytas"
+        minSdk 21            // Android 5.0 (2014) and newer
+        targetSdk 34
+        versionCode vc
+        versionName "1.${vc}"
+    }
+    signingConfigs {
+        // the same key for every version, so a new APK installs over the old one;
+        // the key lives in the repository's secrets (ANDROID_KEYSTORE), not in the code
+        release {
+            if (System.getenv("KS_FILE")) {
+                storeFile file(System.getenv("KS_FILE"))
+                storePassword System.getenv("KS_PASS")
+                keyAlias "widget"
+                keyPassword System.getenv("KS_PASS")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig System.getenv("KS_FILE") ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    lint { abortOnError false; checkReleaseBuilds false }
+}

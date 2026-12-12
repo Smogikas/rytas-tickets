@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Rytas tickets</string>
+    <string name="widget_name">Rytas: next game</string>
+    <string name="widget_desc">Expected crowd at the next Rytas home game</string>
+    <string name="expected">expected crowd</string>
+    <string name="today">today</string>
+    <string name="tomorrow">tomorrow</string>
+    <string name="in_days">in %d days</string>
+    <string name="sold_today">Today +%1$s · Yesterday +%2$s</string>
+    <string name="updated">updated %s</string>
+    <string name="no_game">No upcoming home games yet</string>
+    <string name="loading">Loading…</string>
+    <string name="update_available">New version available – tap to update</string>
+    <string name="intro">The widget shows the next Vilniaus „Rytas“ home game and its expected crowd (season tickets + tickets sold + B Tribūna). It refreshes every 30 minutes; tap it to open the full page.</string>
+    <string name="add_widget">Add the widget to the home screen</string>
+    <string name="how_to_add">Or: touch and hold an empty spot on the home screen → Widgets → „Rytas tickets“ → drag it onto the screen.</string>
+    <string name="open_page">Open the page</string>
+    <string name="update_btn">Download the new version</string>
+    <string name="update_text">A new version of the app is out. Download it and install it over this one: the widget stays on your home screen.</string>
+    <string name="version">Version %s</string>
+    <string-array name="weekdays">
+        <item>Sun</item><item>Mon</item><item>Tue</item><item>Wed</item><item>Thu</item><item>Fri</item><item>Sat</item>
+    </string-array>
+</resources>

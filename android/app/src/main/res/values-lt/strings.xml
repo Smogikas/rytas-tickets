@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ryto bilietai</string>
+    <string name="widget_name">Rytas: kitos rungtynės</string>
+    <string name="widget_desc">Laukiama žiūrovų artimiausiose „Ryto“ namų rungtynėse</string>
+    <string name="expected">laukiama žiūrovų</string>
+    <string name="today">šiandien</string>
+    <string name="tomorrow">rytoj</string>
+    <string name="in_days">po %d d.</string>
+    <string name="sold_today">Šiandien +%1$s · Vakar +%2$s</string>
+    <string name="updated">atnaujinta %s</string>
+    <string name="no_game">Kitų namų rungtynių kol kas nėra</string>
+    <string name="loading">Kraunama…</string>
+    <string name="update_available">Yra nauja versija – atnaujinti</string>
+    <string name="intro">Valdiklis rodo artimiausias Vilniaus „Ryto“ namų rungtynes ir laukiamą žiūrovų skaičių (abonementai + parduoti bilietai + B Tribūna). Atsinaujina kas 30 min.; paspaudus atsidaro visas puslapis.</string>
+    <string name="add_widget">Pridėti valdiklį į pagrindinį ekraną</string>
+    <string name="how_to_add">Arba: palaikykite pirštą ant tuščios pagrindinio ekrano vietos → Valdikliai → „Ryto bilietai“ → nutempkite į ekraną.</string>
+    <string name="open_page">Atidaryti puslapį</string>
+    <string name="update_btn">Atsisiųsti naują versiją</string>
+    <string name="update_text">Išleista nauja programėlės versija. Atsisiųskite ir įdiekite ją ant šios: valdiklis liks pagrindiniame ekrane.</string>
+    <string name="version">Versija %s</string>
+    <string-array name="weekdays">
+        <item>sk</item><item>pr</item><item>an</item><item>tr</item><item>kt</item><item>pn</item><item>št</item>
+    </string-array>
+</resources>

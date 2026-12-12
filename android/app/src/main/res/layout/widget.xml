@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the home-screen widget; the default texts are the preview shown in the widget picker -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:orientation="vertical"
+    android:paddingLeft="16dp"
+    android:paddingTop="12dp"
+    android:paddingRight="16dp"
+    android:paddingBottom="12dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+        <TextView
+            android:id="@+id/comp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/chip_bg"
+            android:paddingLeft="5dp"
+            android:paddingRight="5dp"
+            android:text="LKL"
+            android:textColor="@color/accent"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+        <TextView
+            android:id="@+id/opp"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="8dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="Šiaulių „Šiauliai“"
+            android:textColor="@color/ink"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/when"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="12-12, št 19:10 · šiandien"
+        android:textColor="@color/muted"
+        android:textSize="12sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="bottom"
+        android:orientation="horizontal">
+        <TextView
+            android:id="@+id/num"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:includeFontPadding="false"
+            android:text="2 421"
+            android:textColor="@color/ink"
+            android:textSize="34sp" />
+        <TextView
+            android:id="@+id/lbl"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="8dp"
+            android:layout_marginBottom="4dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="@string/expected"
+            android:textColor="@color/muted"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/bar"
+        android:layout_width="match_parent"
+        android:layout_height="7dp"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal">
+            <ImageView android:id="@+id/s0" android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1" android:scaleType="fitXY" android:src="@drawable/seg_season_l" />
+            <ImageView android:id="@+id/s1" android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1" android:scaleType="fitXY" android:src="@drawable/seg_season" />
+            <ImageView android:id="@+id/s2" android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1" android:scaleType="fitXY" android:src="@drawable/seg_season" />
+            <ImageView android:id="@+id/s3" android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1" android:scaleType="fitXY" android:src="@drawable/seg_season" />
+            <ImageView android:id="@+id/s4" android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1" android:scaleType="fitXY" android:src="@drawable/seg_season" />
+            <ImageView android:id="@+id/s5" android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1" android:scaleType="fitXY" android:src="@drawable/seg_season" />
+            <ImageView android:id="@+id/s6" android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1" android:scaleType="fitXY" android:src="@drawable/seg_season" />
+            <ImageView android:id="@+id/s7" android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1" android:scaleType="fitXY" android:src="@drawable/seg_season" />
+            <ImageView android:id="@+id/s8" android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1" android:scaleType="fitXY" android:src="@drawable/seg_season" />
+            <ImageView android:id="@+id/s9" android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1" android:scaleType="fitXY" android:src="@drawable/seg_season" />
+            <ImageView android:id="@+id/s10" android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1" android:scaleType="fitXY" android:src="@drawable/seg_season" />
+            <ImageView android:id="@+id/s11" android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1" android:scaleType="fitXY" android:src="@drawable/seg_season" />
+            <ImageView android:id="@+id/s12" android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1" android:scaleType="fitXY" android:src="@drawable/seg_season" />
+            <ImageView android:id="@+id/s13" android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1" android:scaleType="fitXY" android:src="@drawable/seg_season" />
+            <ImageView android:id="@+id/s14" android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1" android:scaleType="fitXY" android:src="@drawable/seg_single" />
+            <ImageView android:id="@+id/s15" android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1" android:scaleType="fitXY" android:src="@drawable/seg_single" />
+            <ImageView android:id="@+id/s16" android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1" android:scaleType="fitXY" android:src="@drawable/seg_single" />
+            <ImageView android:id="@+id/s17" android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1" android:scaleType="fitXY" android:src="@drawable/seg_single" />
+            <ImageView android:id="@+id/s18" android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1" android:scaleType="fitXY" android:src="@drawable/seg_single" />
+            <ImageView android:id="@+id/s19" android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1" android:scaleType="fitXY" android:src="@drawable/seg_single" />
+            <ImageView android:id="@+id/s20" android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1" android:scaleType="fitXY" android:src="@drawable/seg_free" />
+            <ImageView android:id="@+id/s21" android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1" android:scaleType="fitXY" android:src="@drawable/seg_free" />
+            <ImageView android:id="@+id/s22" android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1" android:scaleType="fitXY" android:src="@drawable/seg_free" />
+            <ImageView android:id="@+id/s23" android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1" android:scaleType="fitXY" android:src="@drawable/seg_free" />
+            <ImageView android:id="@+id/s24" android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1" android:scaleType="fitXY" android:src="@drawable/seg_free" />
+            <ImageView android:id="@+id/s25" android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1" android:scaleType="fitXY" android:src="@drawable/seg_free" />
+            <ImageView android:id="@+id/s26" android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1" android:scaleType="fitXY" android:src="@drawable/seg_free" />
+            <ImageView android:id="@+id/s27" android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1" android:scaleType="fitXY" android:src="@drawable/seg_free" />
+            <ImageView android:id="@+id/s28" android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1" android:scaleType="fitXY" android:src="@drawable/seg_free" />
+            <ImageView android:id="@+id/s29" android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1" android:scaleType="fitXY" android:src="@drawable/seg_free" />
+            <ImageView android:id="@+id/s30" android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1" android:scaleType="fitXY" android:src="@drawable/seg_free" />
+            <ImageView android:id="@+id/s31" android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1" android:scaleType="fitXY" android:src="@drawable/seg_free" />
+            <ImageView android:id="@+id/s32" android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1" android:scaleType="fitXY" android:src="@drawable/seg_free" />
+            <ImageView android:id="@+id/s33" android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1" android:scaleType="fitXY" android:src="@drawable/seg_free" />
+            <ImageView android:id="@+id/s34" android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1" android:scaleType="fitXY" android:src="@drawable/seg_free" />
+            <ImageView android:id="@+id/s35" android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1" android:scaleType="fitXY" android:src="@drawable/seg_free" />
+            <ImageView android:id="@+id/s36" android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1" android:scaleType="fitXY" android:src="@drawable/seg_free" />
+            <ImageView android:id="@+id/s37" android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1" android:scaleType="fitXY" android:src="@drawable/seg_free" />
+            <ImageView android:id="@+id/s38" android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1" android:scaleType="fitXY" android:src="@drawable/seg_free" />
+            <ImageView android:id="@+id/s39" android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1" android:scaleType="fitXY" android:src="@drawable/seg_free_r" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="7dp"
+        android:orientation="horizontal">
+        <TextView
+            android:id="@+id/today"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="Šiandien +34 · Vakar +40"
+            android:textColor="@color/ink"
+            android:textSize="11sp" />
+        <TextView
+            android:id="@+id/upd"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="6dp"
+            android:maxLines="1"
+            android:text="15:12"
+            android:textColor="@color/muted"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/update"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:maxLines="1"
+        android:text="@string/update_available"
+        android:textColor="@color/accent"
+        android:textSize="11sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+</LinearLayout>

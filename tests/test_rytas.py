@@ -1068,7 +1068,7 @@ class WidgetData(unittest.TestCase):
                  ["2026-12-11T23:00:00Z", 65], ["2026-12-12T13:00:00Z", 70]]
         g = lambda i, start, played: {"id": i, "comp": "LKL", "opp": "Šiaulių „Šiauliai“", "start": start,
                                       "played": played, "expected": 2421, "singles": 70, "season": 1672,
-                                      "fans": 0, "available": 1619, "sales": sales}
+                                      "fans": 0, "available": 1619, "seats": 4746, "sales": sales}
         games = [g("old", "2026-11-22T17:10:00Z", True), g("later", "2026-12-27T17:10:00Z", False),
                  g("next", "2026-12-12T17:10:00Z", False)]
         now = datetime(2026, 12, 12, 14, 0, tzinfo=timezone.utc)      # 16:00 in Vilnius

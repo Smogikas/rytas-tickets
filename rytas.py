@@ -1539,7 +1539,7 @@ def widget_data(games, updated, now):
     if nxt:
         local = now.astimezone(ZoneInfo("Europe/Vilnius"))
         mid = local.replace(hour=0, minute=0, second=0, microsecond=0).astimezone(timezone.utc)
-        out["game"] = {k: nxt[k] for k in ("id", "comp", "opp", "start", "expected", "singles", "season",
+        out["game"] = {k: nxt[k] for k in ("id", "comp", "opp", "start", "expected", "singles", "season", "seats",
                                            "fans", "available")}
         out["game"].update(today=sold_between(nxt["sales"], mid, None),
                            yesterday=sold_between(nxt["sales"], mid - timedelta(days=1), mid),
