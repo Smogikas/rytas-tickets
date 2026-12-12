@@ -12,11 +12,13 @@ sleep 20; adb wait-for-device; booted; sleep 10
 adb install -r ryto-bilietai.apk || exit 1
 adb shell am start -W -n lt.smogikas.rytas/.MainActivity
 shot app-lt-light 12
-python3 android/test/tap.py "Pridėti valdiklį" && sleep 3 && python3 android/test/tap.py "^ *(pridėti automatiškai|add automatically) *$" "^ *(pridėti|add) *$"
+# the big widget first (it needs a free 4x4 area), then the small one
+adb shell input swipe 540 1800 540 500 300; sleep 2
+python3 android/test/tap.py "Pridėti arenos plano" && sleep 3 && python3 android/test/tap.py "^ *(pridėti automatiškai|add automatically) *$" "^ *(pridėti|add) *$"
+sleep 3
 adb shell am start -W -n lt.smogikas.rytas/.MainActivity
-sleep 4
-python3 android/test/tap.py "Pridėti arenos plano" || { adb shell input swipe 540 1800 540 600 300; sleep 2; python3 android/test/tap.py "Pridėti arenos plano"; }
-sleep 3 && python3 android/test/tap.py "^ *(pridėti automatiškai|add automatically) *$" "^ *(pridėti|add) *$"
+sleep 3
+python3 android/test/tap.py "Pridėti valdiklį" && sleep 3 && python3 android/test/tap.py "^ *(pridėti automatiškai|add automatically) *$" "^ *(pridėti|add) *$"
 adb shell input keyevent KEYCODE_HOME
 shot home-lt-light 10
 adb shell input swipe 950 1200 100 1200 300     # the big widget may land on the next page
