@@ -14,11 +14,11 @@ adb shell am start -W -n lt.smogikas.rytas/.MainActivity
 shot app-lt-light 12
 # the big widget first (it needs a free 4x4 area), then the small one
 adb shell input swipe 540 1800 540 500 300; sleep 2
-python3 android/test/tap.py "Pridėti arenos plano" && sleep 3 && { adb shell uiautomator dump /sdcard/pin.xml >/dev/null; adb exec-out cat /sdcard/pin.xml > shots/pin-dialog.xml; shot pin-dialog 0; python3 android/test/tap.py "^ *(pridėti automatiškai|add automatically) *$" "^ *(pridėti|add|pridėti valdiklį|add widget) *$"; }
+python3 android/test/tap.py "Pridėti arenos plano" && sleep 3 && { adb shell uiautomator dump /sdcard/pin.xml >/dev/null; adb exec-out cat /sdcard/pin.xml > shots/pin-dialog.xml; shot pin-dialog 0; python3 android/test/tap.py "^ *(pridėti automatiškai|add automatically) *$" "^ *(pridėti|add|pridėti prie pagrindinio ekrano|add to home screen) *$"; }
 sleep 3
 adb shell am start -W -n lt.smogikas.rytas/.MainActivity
 sleep 3
-python3 android/test/tap.py "Pridėti valdiklį" && sleep 3 && python3 android/test/tap.py "^ *(pridėti automatiškai|add automatically) *$" "^ *(pridėti|add|pridėti valdiklį|add widget) *$"
+python3 android/test/tap.py "Pridėti valdiklį" && sleep 3 && python3 android/test/tap.py "^ *(pridėti automatiškai|add automatically) *$" "^ *(pridėti|add|pridėti prie pagrindinio ekrano|add to home screen) *$"
 adb shell input keyevent KEYCODE_HOME
 shot home-lt-light 10
 adb shell input swipe 950 1200 100 1200 300     # the big widget may land on the next page
