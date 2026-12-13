@@ -9,6 +9,7 @@ public class ArenaWidgetProvider extends AppWidgetProvider {
     @Override
     public void onUpdate(final Context context, AppWidgetManager manager, int[] ids) {
         WidgetProvider.pushAll(context);
+        RefreshJob.schedule(context);
         final PendingResult result = goAsync();
         final Context app = context.getApplicationContext();
         new Thread(new Runnable() {
@@ -21,5 +22,10 @@ public class ArenaWidgetProvider extends AppWidgetProvider {
                 }
             }
         }).start();
+    }
+
+    @Override
+    public void onDisabled(Context context) {
+        RefreshJob.schedule(context);   // the last widget of this kind is gone: cancels the job if none is left
     }
 }

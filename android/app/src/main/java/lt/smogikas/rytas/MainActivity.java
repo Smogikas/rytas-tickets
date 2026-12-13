@@ -112,6 +112,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        RefreshJob.schedule(this);
         new Thread(new Runnable() {
             @Override public void run() {
                 Data.refresh(getApplicationContext());
