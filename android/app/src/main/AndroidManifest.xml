@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- newer Android requires it for a background job that waits for internet -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- only so the 30-minute refresh job is scheduled again after the phone restarts -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 

@@ -115,7 +115,7 @@ public class MainActivity extends Activity {
         RefreshJob.schedule(this);
         new Thread(new Runnable() {
             @Override public void run() {
-                Data.refresh(getApplicationContext());
+                try { Data.refresh(getApplicationContext()); } catch (Throwable t) { android.util.Log.w(RefreshJob.TAG, "refresh failed", t); }
                 runOnUiThread(new Runnable() {
                     @Override public void run() {
                         if (!isFinishing()) show();

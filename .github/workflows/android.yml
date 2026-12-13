@@ -55,18 +55,22 @@ jobs:
   test:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [30, 36]          # Android 11 and Android 16 (newer Android checks more, e.g. permissions)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: apk
       - uses: actions/setup-python@v5
-        if: startsWith(github.ref, 'refs/heads/widget-')
+        if: startsWith(github.ref, 'refs/heads/widget-') && matrix.api == 30
         with:
           python-version: "3.12"
       - name: Page check (branch page with live data) and seat dots
-        if: startsWith(github.ref, 'refs/heads/widget-')
+        if: startsWith(github.ref, 'refs/heads/widget-') && matrix.api == 30
         run: |
           pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null
           python android/test/page_check.py
@@ -78,7 +82,7 @@ jobs:
       - name: Install, add the widget, take screenshots
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 30
+          api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
           profile: pixel_5
@@ -88,16 +92,17 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: screenshots
+          name: screenshots-${{ matrix.api }}
           path: shots
       # test builds (widget-* branches): screenshots also on the branch "widget-shots" for review
       - name: Screenshots to a review branch
         if: always() && startsWith(github.ref, 'refs/heads/widget-')
         run: |
           cd shots
-          git init -q -b widget-shots && git add -A
+          BR=widget-shots-${{ matrix.api }}
+          git init -q -b "$BR" && git add -A
           git -c user.name=ci -c user.email=ci@example.invalid commit -qm "shots ${{ github.run_number }}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" widget-shots
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "$BR"
 
   release:
     needs: test
