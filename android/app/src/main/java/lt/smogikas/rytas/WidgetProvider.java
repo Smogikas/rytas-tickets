@@ -19,6 +19,7 @@ public class WidgetProvider extends AppWidgetProvider {
     public void onUpdate(final Context context, AppWidgetManager manager, int[] ids) {
         // show what we have right away, then fetch fresh data in the background
         pushAll(context);
+        RefreshJob.schedule(context);
         final PendingResult result = goAsync();
         final Context app = context.getApplicationContext();
         new Thread(new Runnable() {
@@ -66,5 +67,10 @@ public class WidgetProvider extends AppWidgetProvider {
                         Intent.FLAG_GRANT_READ_URI_PERMISSION);
         } catch (Exception ignored) {
         }
+    }
+
+    @Override
+    public void onDisabled(Context context) {
+        RefreshJob.schedule(context);   // the last widget of this kind is gone: cancels the job if none is left
     }
 }

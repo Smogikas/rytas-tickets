@@ -23,6 +23,15 @@ adb shell input keyevent KEYCODE_HOME
 shot home-lt-light 10
 adb shell input swipe 950 1200 100 1200 300     # the big widget may land on the next page
 shot home2-lt-light 6
+# refresh with the app closed: the job must be scheduled and must run in the background
+adb shell dumpsys jobscheduler > shots/jobs.txt
+grep -q "lt.smogikas.rytas/.RefreshJob" shots/jobs.txt || { echo "refresh job not scheduled"; exit 1; }
+adb shell am kill lt.smogikas.rytas; sleep 2
+adb logcat -c
+adb shell cmd jobscheduler run -f lt.smogikas.rytas 1
+for i in $(seq 1 20); do adb logcat -d -s RytasWidget:I | grep -q "refresh job done" && break; sleep 2; done
+adb logcat -d -s RytasWidget:I | tee shots/job-run.txt | grep -q "refresh job done" || { echo "refresh job did not run"; exit 1; }
+echo "refresh job ran with the app closed"
 adb shell cmd uimode night yes
 shot home2-lt-dark 8
 adb shell input keyevent KEYCODE_HOME
