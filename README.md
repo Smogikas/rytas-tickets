@@ -192,7 +192,7 @@ the page. Lithuanian or English by the phone's language, light or dark by the ph
   `android/`, installs it on an Android emulator, adds the widget to the home screen and takes
   screenshots (light/dark, LT/EN). On `main` it then publishes a GitHub release `widget-vN`
   with `ryto-bilietai.apk`; the page footer links to the latest one. `widget-*` branches are
-  test builds (screenshots also pushed to the `widget-shots` branch).
+  test builds (screenshots also pushed to `widget-shots-30` / `widget-shots-36`). Tests run on Android 11 and Android 16.
 - **Updates**: the app checks the latest release twice a day; when a newer one is out, the
   widget shows „Yra nauja versija – atnaujinti" (tap = download). Every version is signed with
   the same key (repository secrets `ANDROID_KEYSTORE`, `ANDROID_KEYSTORE_PASS`), so a new APK
