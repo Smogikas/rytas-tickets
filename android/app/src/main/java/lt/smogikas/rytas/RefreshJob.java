@@ -29,6 +29,8 @@ public class RefreshJob extends JobService {
                     Data.refresh(app);
                     WidgetProvider.pushAll(app);
                     Log.i(TAG, "refresh job done");
+                } catch (Throwable t) {
+                    Log.w(TAG, "refresh job failed", t);
                 } finally {
                     jobFinished(params, false);
                 }
@@ -42,8 +44,17 @@ public class RefreshJob extends JobService {
         return true;   // stopped by the system (e.g. lost network): try again later
     }
 
-    /** Make sure the job is scheduled while any widget is placed; cancel it when none is. */
+    /** Make sure the job is scheduled while any widget is placed; cancel it when none is.
+     *  Never throws: a phone that refuses the job keeps the widget's own 30-minute timer. */
     static void schedule(Context c) {
+        try {
+            scheduleOrThrow(c);
+        } catch (Throwable t) {
+            Log.w(TAG, "refresh job not scheduled", t);
+        }
+    }
+
+    private static void scheduleOrThrow(Context c) {
         JobScheduler js = (JobScheduler) c.getSystemService(Context.JOB_SCHEDULER_SERVICE);
         if (js == null) return;
         if (!anyWidget(c)) {

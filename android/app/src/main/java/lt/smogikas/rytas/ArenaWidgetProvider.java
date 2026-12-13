@@ -17,6 +17,8 @@ public class ArenaWidgetProvider extends AppWidgetProvider {
                 try {
                     Data.refresh(app);
                     WidgetProvider.pushAll(app);
+                } catch (Throwable t) {
+                    android.util.Log.w(RefreshJob.TAG, "refresh failed", t);
                 } finally {
                     result.finish();
                 }

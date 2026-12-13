@@ -27,6 +27,8 @@ public class WidgetProvider extends AppWidgetProvider {
                 try {
                     Data.refresh(app);
                     pushAll(app);
+                } catch (Throwable t) {
+                    android.util.Log.w(RefreshJob.TAG, "refresh failed", t);
                 } finally {
                     result.finish();
                 }
