@@ -433,6 +433,12 @@ const t = (k, vars) => { let s = (T[S.lang] || T.lt)[k] || k; for (const v in va
 const loc = () => S.lang === "en" ? "en-GB" : "lt-LT";
 const nf = (n) => n == null ? "–" : new Intl.NumberFormat(loc(), { maximumFractionDigits: 0 }).format(n);
 const eur = (n, d) => n == null ? "–" : new Intl.NumberFormat(loc(), { style: "currency", currency: "EUR", maximumFractionDigits: d == null ? 0 : d, minimumFractionDigits: d == null ? 0 : d }).format(n);
+// B Tribūna sections counted in g.fans: those not on sale (estimated full) and those on sale with fans' seats
+function fanRange(g, secs){
+  const names = [...(g.fanSections || []).map((f) => f.title), ...(secs || []).filter((x) => x.fans > 0).map((x) => x.title)]
+    .sort((a, b) => (parseFloat(a) - parseFloat(b)) || a.localeCompare(b));
+  return names.length > 2 ? names[0] + "–" + names[names.length - 1] : names.join("–");
+}
 // a ticket price / value / fee: cents only when it has them (11,25 €; 12 €)
 const eurP = (n) => eur(n, n != null && Math.round(Math.abs(n) * 100) % 100 ? 2 : null);
 const fmt = (iso, o) => new Intl.DateTimeFormat(loc(), Object.assign({ timeZone: "Europe/Vilnius" }, o)).format(new Date(iso));
@@ -1059,7 +1065,7 @@ function renderArena(){
       <tbody>${sorted.map((x) => `<tr class="${x.id === S.sec ? "sel" : ""}"><td><button type="button" class="link" data-sec="${esc(x.id)}">${esc(x.title)}</button>${statusTag(x)}</td>
         <td class="num">${priceChg(x)} ${eurP(x.price)}</td><td class="num">${eurP(x.price != null ? x.price - (x.fee || 0) : null)}</td><td class="num">${nf(x.seats)}</td><td class="num">${nf(x.season)}</td><td class="num">${nf(x.singles)}</td><td class="num">${nf(x.available)}</td><td class="num">${pct(x.seats - x.available, x.seats).toFixed(0)}%</td><td class="num">${eurP(x.revenue)}</td></tr>`).join("")}
         <tr><td><b>${t("totalRow")}</b></td><td></td><td></td><td class="num"><b>${nf(tot.seats)}</b></td><td class="num"><b>${nf(tot.season)}</b></td><td class="num"><b>${nf(tot.singles)}</b></td><td class="num"><b>${nf(tot.available)}</b></td><td class="num"><b>${pct(tot.seats - tot.available, tot.seats).toFixed(0)}%</b></td><td class="num"><b>${eur(tot.revenue)}</b></td></tr>
-        ${g.fans ? `<tr><td>${FAN} (${(g.fanSections || []).length > 2 ? g.fanSections[0].title + "–" + g.fanSections[g.fanSections.length - 1].title : (g.fanSections || []).map((f) => f.title).join("–")}) <span class="tag fan">${t("est")}</span></td><td></td><td></td><td class="num">${nf(g.fans)}</td><td></td><td></td><td class="num">–</td><td class="num">100%</td><td></td></tr>` : ""}
+        ${g.fans ? `<tr><td>${FAN} (${fanRange(g, sorted)})${(g.fanSections || []).length ? ` <span class="tag fan">${t("est")}</span>` : ""}</td><td></td><td></td><td class="num">${nf(g.fans)}</td><td></td><td></td><td class="num">–</td><td class="num">100%</td><td></td></tr>` : ""}
       </tbody></table></div>
   </div>`;
 
